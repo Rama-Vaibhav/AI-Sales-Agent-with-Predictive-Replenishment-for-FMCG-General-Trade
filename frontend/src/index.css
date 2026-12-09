@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* Neutral enterprise palette with one accent. Status colours are reserved for meaning and always come with a label:
+   amber = overdue / constrained, red = out of stock / DNC, green = confirmed. Chart colours follow the validated
+   reference palette (series-1 blue for single-series charts; slots 1-3 for the one three-series chart). */
+@theme {
+  --color-accent-50: #eef5fd;
+  --color-accent-100: #cce3fd;
+  --color-accent-600: #2370cd;
+  --color-accent-700: #1b64be;
+  --color-accent-800: #1757ac;
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-good: #0aac23;
+  --color-good-text: #006c10;
+  --color-warning: #fbb315;
+  --color-critical: #dc3c3d;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-slate-50 text-slate-900 antialiased; }

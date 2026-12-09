@@ -1,0 +1,340 @@
+{
+ "Hindi": {
+  "retailer": "R044",
+  "product": "Saffola Oats 500 g",
+  "qty": 5,
+  "opening": "नमस्ते, मैं Marico से एक AI सहायक बोल रही हूँ। क्या मेरी बात National Provisions से हो रही है?",
+  "verified": true,
+  "read_back": "समझ गई। आपका ऑर्डर है: 5 पीस Saffola Oats 500 g, जिसका कुल मूल्य 760 रुपये है। क्या मैं यह ऑर्डर बुक कर दूँ?",
+  "state": "ORDER_CONFIRMED",
+  "outcome": null,
+  "seconds": [
+   1.3,
+   16.2,
+   18.8,
+   4.6,
+   8.0
+  ],
+  "failed_turns": 0,
+  "orders": [
+   [
+    [
+     "P009",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "hi",
+  "read_back_script": "hi"
+ },
+ "Hinglish": {
+  "retailer": "R024",
+  "product": "Parachute Advansed Jasmine 200 ml",
+  "qty": 5,
+  "opening": "नमस्ते, मैं मैरिको से AI सेल्स असिस्टेंट बोल रही हूँ। क्या मेरी बात बालाजी मार्ट से हो रही है?",
+  "verified": true,
+  "read_back": "Aapke order mein: Parachute Advansed Jasmine 200 ml ke 5 pieces ₹96.00 ke hisaab se ₹480.00 hue. Total ₹480.00 hai. Distributor delivery schedule confirm kar denge. Kya main yeh order place kar doon?",
+  "state": "ORDER_CONFIRMED",
+  "outcome": null,
+  "seconds": [
+   7.0,
+   16.3,
+   12.6,
+   14.7,
+   3.5
+  ],
+  "failed_turns": 0,
+  "orders": [
+   [
+    [
+     "P004",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "hi",
+  "read_back_script": null
+ },
+ "English": {
+  "retailer": "R022",
+  "product": "Saffola Gold 5 litre",
+  "qty": 5,
+  "opening": "नमस्ते, मैं मैरिको से AI सेल्स असिस्टेंट बोल रही हूँ। क्या मेरी बात नेशनल स्टोर्स से हो रही है?",
+  "verified": true,
+  "read_back": "Your order: 5 5-litre packs of Saffola Gold 5 litre at ₹820.00 = ₹4,100.00. Total ₹4,100.00 at billing price. The distributor will confirm the delivery schedule. Shall I place this order?",
+  "state": "CALL_COMPLETED",
+  "outcome": "ORDER_PLACED",
+  "seconds": [
+   2.2,
+   26.3,
+   31.9,
+   19.5,
+   5.8
+  ],
+  "failed_turns": 1,
+  "orders": [
+   [
+    [
+     "P007",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "hi",
+  "read_back_script": null
+ },
+ "Tamil": {
+  "retailer": "R052",
+  "product": "Saffola Gold 1 litre",
+  "qty": 5,
+  "opening": "வணக்கம், நான் மாரிகோவின் AI விற்பனை உதவியாளர் பேசுகிறேன். நான் நியூ பாரத் மார்ட் கடையில் பேசுறேனா?",
+  "verified": true,
+  "read_back": "உங்கள் ஆர்டர்: Saffola Gold 1 litre 5 பாக்கெட்டுகள், மொத்தத் தொகை ₹840.00. இந்த ஆர்டரை நான் உறுதிப்படுத்தலாமா?",
+  "state": "CALL_COMPLETED",
+  "outcome": "ORDER_PLACED",
+  "seconds": [
+   3.0,
+   8.0,
+   14.1,
+   8.5,
+   3.9
+  ],
+  "failed_turns": 0,
+  "orders": [
+   [
+    [
+     "P006",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "ta",
+  "read_back_script": "ta"
+ },
+ "Telugu": {
+  "retailer": "R034",
+  "product": "Parachute Coconut Oil 500 ml",
+  "qty": 5,
+  "opening": "నమస్కారం, నేను మారికో నుండి AI సేల్స్ అసిస్టెంట్‌ని మాట్లాడుతున్నాను. నేను మహాలక్ష్మి మార్ట్ వారితో మాట్లాడుతున్నానాండి?",
+  "verified": true,
+  "read_back": "సరే. మీ ఆర్డర్‌లో: పారాచూట్ కొబ్బరి నూనె 500 ml 5 పీసులు, మొత్తం ₹880.00 అయింది. ఈ ఆర్డర్‌ను ప్లేస్ చేయమంటారా?",
+  "state": "ORDER_CONFIRMED",
+  "outcome": null,
+  "seconds": [
+   2.0,
+   10.0,
+   18.0,
+   3.8,
+   6.9
+  ],
+  "failed_turns": 0,
+  "orders": [
+   [
+    [
+     "P001",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "te",
+  "read_back_script": "te"
+ },
+ "Kannada": {
+  "retailer": "R095",
+  "product": "Saffola Peanut Butter 340 g",
+  "qty": 5,
+  "opening": "ನಮಸ್ಕಾರ, ನಾನು ಮೇರಿಕೋದಿಂದ AI ಸೇಲ್ಸ್ ಅಸಿಸ್ಟೆಂಟ್ ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ. ಇದು ಬಾಲಾಜಿ ಟ್ರೇಡರ್ಸಾ?",
+  "verified": true,
+  "read_back": "ನಿಮ್ಮ ಆರ್ಡರ್ ಇಲ್ಲಿದೆ: 5 ಪೀಸ್ ಸಫೋಲಾ ಪೀನಟ್ ಬಟರ್ 340 g, ಒಟ್ಟು ₹1,000.00. ಈ ಆರ್ಡರ್ ಅನ್ನು ಈಗಲೇ ಪ್ಲೇಸ್ ಮಾಡಬಹುದೇ?",
+  "state": "ORDER_CONFIRMED",
+  "outcome": null,
+  "seconds": [
+   2.1,
+   13.9,
+   18.3,
+   10.1,
+   5.6
+  ],
+  "failed_turns": 0,
+  "orders": [
+   [
+    [
+     "P020",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "kn",
+  "read_back_script": "kn"
+ },
+ "Malayalam": {
+  "retailer": "R036",
+  "product": "Parachute Hair Cream 100 g",
+  "qty": 5,
+  "opening": "നമസ്കാരം, ഞാൻ മാരിക്കോയിൽ നിന്നുള്ള എഐ സെയിൽസ് അസിസ്റ്റന്റാണ്. ഞാൻ നാഷണൽ സ്റ്റോഴ്സിലാണോ സംസാരിക്കുന്നത്?",
+  "verified": true,
+  "read_back": "നിങ്ങളുടെ ഓർഡർ: 5 പീസ് Parachute Hair Cream 100 g, മൊത്തം ₹380.00. ഈ ഓർഡർ പ്ലേസ് ചെയ്യട്ടേ?",
+  "state": "CALL_COMPLETED",
+  "outcome": "ORDER_PLACED",
+  "seconds": [
+   4.0,
+   7.0,
+   22.7,
+   11.9,
+   8.3
+  ],
+  "failed_turns": 0,
+  "orders": [
+   [
+    [
+     "P016",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "ml",
+  "read_back_script": "ml"
+ },
+ "Marathi": {
+  "retailer": "R048",
+  "product": "Nihar Naturals Coconut Oil 500 ml",
+  "qty": 5,
+  "opening": "नमस्कार, मी मारिको कंपनीतून एआय सेल्स असिस्टंट बोलतेय. मी कुमार ट्रेडर्सशी बोलतेय का?",
+  "verified": true,
+  "read_back": "तुमच्या ऑर्डरमध्ये: निहार न्युचरल्स खोबरेल तेल ५०० मिली चे ५ पीस, एकूण ७४० रुपये. मी ही ऑर्डर लावू का?",
+  "state": "CALL_COMPLETED",
+  "outcome": "ORDER_PLACED",
+  "seconds": [
+   7.8,
+   3.3,
+   6.8,
+   5.2,
+   5.5
+  ],
+  "failed_turns": 0,
+  "orders": [
+   [
+    [
+     "P018",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "hi",
+  "read_back_script": "hi"
+ },
+ "Bengali": {
+  "retailer": "R057",
+  "product": "Parachute Hair Cream 100 g",
+  "qty": 5,
+  "opening": "নমস্কার, আমি মারিকো থেকে একজন এআই সহকারী বলছি। আমি কি রয়্যাল জেনারেল স্টোরের সাথে কথা বলছি?",
+  "verified": true,
+  "read_back": "আপনার অর্ডার: প্যারাশুট হেয়ার ক্রিম ১০০ গ্রাম ৫ পিস, মোট ৩৮০.০০ টাকা। এই অর্ডারটি কি কনফার্ম করে দেব?",
+  "state": "ORDER_CONFIRMED",
+  "outcome": null,
+  "seconds": [
+   1.8,
+   9.3,
+   20.1,
+   10.4,
+   9.1,
+   5.0
+  ],
+  "failed_turns": 0,
+  "orders": [
+   [
+    [
+     "P016",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "bn",
+  "read_back_script": "bn"
+ },
+ "Gujarati": {
+  "retailer": "R066",
+  "product": "Saffola Gold 1 litre",
+  "qty": 5,
+  "opening": "નમસ્તે, હું મેરિકોથી AI સેલ્સ અસિસ્ટન્ટ બોલી રહી છું. શું મારી વાત મહાલક્ષ્મી પ્રોવિઝન સ્ટોરના માલિક સાથે થઈ રહી છે?",
+  "verified": true,
+  "read_back": "તમારા ઓર્ડરમાં Saffola Gold 1 litre ના 5 પૅક છે, કુલ રકમ 840 રૂપિયા થઈ છે. શું હું આ ઓર્ડર ફાઇનલ કરું?",
+  "state": "ORDER_CONFIRMED",
+  "outcome": null,
+  "seconds": [
+   2.6,
+   6.8,
+   15.0,
+   14.6,
+   11.6
+  ],
+  "failed_turns": 0,
+  "orders": [
+   [
+    [
+     "P006",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "gu",
+  "read_back_script": "gu"
+ },
+ "Odia": {
+  "retailer": "R018",
+  "product": "Saffola Oats 1 kg",
+  "qty": 5,
+  "opening": "ନମସ୍କାର, ମୁଁ ମାରικόରୁ ଏକ ଏଆଇ ବିକ୍ରୟ ସହାୟକ ଭାବରେ କଥା ହେଉଛି। ମୁଁ କ’ଣ ଶ୍ରୀ ଲକ୍ଷ୍ମୀ ଏଜେନ୍ସି ସହିତ କଥା ହେଉଛି କି?",
+  "verified": true,
+  "read_back": "ଆପଣଙ୍କର ଅର୍ଡର: ୫ଟି ସଫୋଲା ଓଟ୍ସ ୧ କେଜି, ମୂଲ୍ୟ ₹୧,୪୦୦.୦୦। ମୋଟ ₹୧,୪୦୦.୦୦। ମୁଁ ଏହି ଅର୍ଡର ଦାଖଲ କରିବି କି?",
+  "state": "CALL_COMPLETED",
+  "outcome": "ORDER_PLACED",
+  "seconds": [
+   4.3,
+   4.5,
+   10.0,
+   2.9,
+   4.6,
+   6.8
+  ],
+  "failed_turns": 0,
+  "orders": [
+   [
+    [
+     "P010",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "or",
+  "read_back_script": "or"
+ },
+ "Assamese": {
+  "retailer": "R020",
+  "product": "Livon Serum 100 ml",
+  "qty": 5,
+  "opening": "নমস্কাৰ, মই মাৰিকোৰ এ আই বিক্ৰী সহকাৰী কৈছো। মই নেচনেল এজেন্সীৰ সৈতে কথা পাতি আছোনে?",
+  "verified": true,
+  "read_back": "আপোনাৰ অৰ্ডাৰত ৫ টা লিভন চেৰাম ১০০ মিলি আছে যাৰ দাম ৭২০.০০ টকা। মুঠ দাম ৭২০.০০ টকা। মই এই অৰ্ডাৰটো প্লেছ কৰিম নেকি?",
+  "state": "CALL_COMPLETED",
+  "outcome": "ORDER_PLACED",
+  "seconds": [
+   1.9,
+   16.3,
+   7.1,
+   3.4,
+   5.7
+  ],
+  "failed_turns": 0,
+  "orders": [
+   [
+    [
+     "P012",
+     5
+    ]
+   ]
+  ],
+  "opening_script": "as",
+  "read_back_script": "as"
+ }
+}

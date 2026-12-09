@@ -1,0 +1,22 @@
+# secrets: API keys live only in .env (never committed); .env.example is the key-free template
+.env
+.env.*
+!.env.example
+# challenge brief (company document; not part of the prototype)
+*.docx
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# local data (the database is rebuilt from the workbook on first start)
+data/*.db
+data/*.db-*
+# frontend
+node_modules/
+dist/
+frontend/e2e/screenshots/
+# editor / os
+.vscode/
+.DS_Store

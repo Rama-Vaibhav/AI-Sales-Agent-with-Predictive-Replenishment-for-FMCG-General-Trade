@@ -1,0 +1,30 @@
+# Curated product aliases (docs/04 §4.4). Phrases are matched after normalisation
+# (lower-case, Hinglish synonyms mapped: tel->oil, nariyal->coconut, ltr->litre ...).
+# An alias narrows candidates; it never settles an ambiguous choice on its own.
+# Every SKU listed here is checked against Product_Master at load time.
+aliases:
+  "coconut oil": [P001, P002, P003, P017, P018]
+  "hair oil": [P001, P002, P003, P004, P005, P017, P018]
+  "jasmine": [P004]
+  "chameli": [P004]
+  "aloe vera": [P005]
+  "aloevera": [P005]
+  "edible oil": [P006, P007, P008]
+  "cooking oil": [P006, P007, P008]
+  "khane ka oil": [P006, P007, P008]
+  "masala oats": [P011]
+  "oats sachet": [P011]
+  "plain oats": [P009, P010]
+  "hair serum": [P012, P013]
+  "serum": [P012, P013]
+  "hair gel": [P014]
+  "gel": [P014]
+  "deo": [P015]
+  "deodorant": [P015]
+  "body spray": [P015]
+  "hair cream": [P016]
+  "honey": [P019]
+  "shahad": [P019]
+  "madhu": [P019]
+  "peanut butter": [P020]
+  "nihar": [P017, P018]

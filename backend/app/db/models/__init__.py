@@ -1,0 +1,43 @@
+"""Importing this package registers every table on Base.metadata."""
+from app.db.models.activity import (  # noqa: F401
+    AuditLog,
+    CallbackTask,
+    CallSession,
+    CallStateTransition,
+    Complaint,
+    ConversationMessage,
+    DncRegistry,
+    Escalation,
+    IdempotencyKey,
+    InventoryLedger,
+    MarketInsight,
+    Order,
+    OrderDraft,
+    OrderDraftItem,
+    OrderItem,
+    PurchaseEvent,
+    RecommendationFeedback,
+    RetailerPreferenceUpdate,
+    SystemSetting,
+)
+from app.db.models.intelligence import (  # noqa: F401
+    AssortmentOpportunity,
+    IntelligenceRunLog,
+    NextBestAction,
+    ReplenishmentPrediction,
+    ReplenishmentPredictionEvaluation,
+    RetailerIntelligenceSnapshot,
+)
+from app.db.models.reference import (  # noqa: F401
+    CallScenario,
+    DataQualityIssue,
+    Distributor,
+    IngestionRun,
+    InventorySnapshot,
+    Product,
+    ProductAlias,
+    PurchaseHistorySnapshot,
+    Retailer,
+    RetailerPreference,
+    RetailerPreferredBrand,
+)

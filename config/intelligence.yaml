@@ -1,0 +1,61 @@
+# Intelligence configuration: every threshold and weight lives here.
+# Each prediction / NBA row stores rule_version and a hash of this file's contents.
+# Methodology: docs/03_intelligence_methodology.md
+rule_version: "replenishment-1.0 / nba-1.0"
+
+interval:
+  min_days: 7            # plausibility clamp for consumption-implied cover
+  max_days: 60
+  prior_weight_k: 2      # weight of the consumption prior vs observed intervals
+  lapse_multiple: 2.5    # days_since > 2.5 x interval => lapsed
+
+status:
+  approaching_days: 7    # 1..7 days before expected date
+  due_grace_days: 3      # 0..3 days after expected date => DUE; later => OVERDUE
+
+quantity:
+  recent_orders: 3                 # Q_typ = median of the last <= 3 order quantities
+  implausible_multiple: 2.0        # Q_typ > 2 x avg monthly qty => flagged
+  implausible_penalty: 10          # confidence points removed when flagged
+
+confidence:
+  evidence:
+    observed_3plus_low_cv: 40
+    observed_2plus: 30
+    observed_1: 25
+    consumption_implied: 20
+    retailer_frequency: 5
+  cv_max_for_top: 0.35
+  qty_consistency:
+    - {max_rel_diff: 0.2, points: 25}
+    - {max_rel_diff: 0.5, points: 15}
+    - {points: 5}
+  recency:
+    - {max_ratio: 1.5, points: 20}
+    - {max_ratio: 2.5, points: 10}
+    - {points: 0}
+  completeness: {full: 15, partial: 5}
+  tiers: {high_min: 80, high_requires_observed_intervals: 2, medium_min: 65}
+
+inventory:
+  max_age_days: 2                    # older snapshot => STALE, disclosed to retailer
+  low_stock_max_units: 15            # matches workbook rule: 0 Out / 1-15 Low / >=16 Available
+  allow_orders_on_stale_inventory: true   # prototype default; production: false
+
+nba:
+  weights: {urgency: 0.30, value: 0.25, confidence: 0.20, fulfillability: 0.15, segment: 0.10}
+  segment_scores: {"High": 1.0, "Medium": 0.7, "Rural / Semi-urban": 0.5, "Low": 0.4}
+  attempt_penalty: 5
+  tiers: {p1: 70, p2: 50, p3: 35}
+  approaching_lead_days: 2
+  contact:
+    min_hours_between_connected: 24
+    retry_gap_hours: 4
+    max_attempts_7d: 3
+    decline_cooldown_days: 3
+    callback_grace_minutes: 60
+  allow_sales_with_open_complaint: false
+  cross_sell_decline_cooldown_days: 30
+  # escalations that route the retailer to a human (the AI does not call while one is open);
+  # a DISCOUNT_REQUEST is passed to the sales team but does not stop replenishment calls
+  blocking_escalation_reasons: [HUMAN_REQUESTED, COMPLAINT, LANGUAGE_UNSUPPORTED, UNSUPPORTED_QUERY]

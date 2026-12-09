@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Sales Agent Study Guide</title>
+<meta name="claude:search" content="An interactive study guide to an AI telecalling sales agent with predictive replenishment for FMCG retail. A metro-style route map of the system with clickable stations, a filterable explorer of design decisions and trade-offs, a timeline of bugs found and fixed, interview flashcards and a code map. Teal and saffron, like a transit map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE everyday study: a learner preparing for a project interview; clear, warm, exact
+   IDEA a transit map of the system: the call is a line, each part of the system a station you can tap
+   PICTURE one thick teal line with six stations (Data to Learn) and a saffron call loop; tap a station, its story opens
+   COLOUR white ground, deep teal #0F4C5C dominant, saffron #E9A23B accent, green #2E8C7E for good, coral #C8553D for what broke
+   TYPE Figtree 800 for titles, Figtree 400/500 for text
+   LAYOUT laptop: title band, map full width with the station card under it; phone: title, map (vertical), card, then sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1d22);--ink:light-dark(#14262b,#e6f0f2);--soft:light-dark(#5b7178,#9db4ba);--teal:light-dark(#0f4c5c,#5fb3c4);--tealbg:light-dark(#eaf3f5,#12303a);--saf:#e9a23b;--safbg:light-dark(#fdf3e2,#3a2c12);--good:light-dark(#2e8c7e,#58c2b1);--bad:light-dark(#c8553d,#ee8a72);--line:light-dark(#d6e3e6,#24434c);--card:light-dark(#ffffff,#10272e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:6px}
+h3{font-size:19px}
+p{margin:.4em 0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--soft);max-width:68ch;font-size:17px}
+.top{background:var(--teal);color:#fff}
+.top .lead{color:#cfe5ea}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px}
+.nav a{color:#fff;font-weight:600;text-decoration:none;border-bottom:2px solid var(--saf);padding-bottom:1px}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+.map{position:relative;margin-top:22px;height:250px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.st{cursor:pointer}
+.st:focus{outline:none}
+.st:focus-visible circle.ring{stroke:var(--saf);stroke-width:6}
+.panel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;background:var(--card);color:var(--ink);border-radius:16px;padding:22px;margin-top:8px}
+.panel .kick{color:var(--saf);font-weight:700}
+.panel dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px}
+.panel dt{font-weight:700;color:var(--teal)}
+.panel dd{margin:0}
+.code{font:500 13px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:var(--soft)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px}
+.fg b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:800;color:var(--teal);line-height:1.05;white-space:nowrap}
+.fg span{color:var(--soft);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chips button,.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer}
+.chips button[aria-pressed=true],.btn.solid{background:var(--teal);color:var(--bg)}
+.btn:focus-visible,.chips button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.dec{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.d{background:var(--tealbg);border-radius:14px;padding:18px}
+.d .tag{font-size:13px;font-weight:700;color:var(--teal)}
+.d h3{margin:4px 0 10px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px}
+.vs div{background:var(--card);border-radius:10px;padding:8px 10px;font-size:14px}
+.vs .no{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--bad)}
+.vs .yes{font-weight:700}
+.d details{margin-top:8px;font-size:15px}
+.d summary{cursor:pointer;font-weight:700;color:var(--teal);min-height:32px}
+.cost{color:var(--bad)}
+.say{background:var(--safbg);border-radius:10px;padding:8px 12px;margin-top:8px}
+.tl{list-style:none;margin:0;padding:0;border-left:4px solid var(--bad);display:grid;gap:14px}
+.tl li{position:relative;padding:0 0 0 22px}
+.tl li::before{content:"";position:absolute;left:-12px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--bad)}
+.tl .fix{color:var(--good);font-weight:600}
+.tl .lesson{color:var(--soft);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.card{background:var(--teal);color:#fff;border-radius:18px;padding:26px;min-height:230px;display:flex;flex-direction:column;justify-content:space-between}
+.card .q{font-size:clamp(20px,2.3vw,26px);font-weight:700;line-height:1.25}
+.card .a{background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:16px}
+.card .cnt{color:#cfe5ea;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.card .btn{border-color:#fff;color:#fff}
+.card .btn.solid{background:var(--saf);border-color:var(--saf);color:#14262b}
+.langs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lg{border-radius:12px;padding:10px 12px;background:var(--tealbg)}
+.lg b{display:block}
+.lg .ok{color:var(--good);font-weight:700}
+.lg .wait{color:var(--soft)}
+.lg .bad{color:var(--bad);font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--teal)}
+.foot{color:var(--soft);font-size:14px}
+@media(max-width:820px){.panel,.two{grid-template-columns:minmax(0,1fr)}.map{height:520px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.vs{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);font-weight:700;color:var(--teal)}}
+@media(prefers-reduced-motion:no-preference){.tok{transition:transform .5s ease}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<h1>How the AI sales agent works, and why it was built this way</h1>
+<p class="lead">Tap a station on the line to see what happens there, the decision behind it and where it lives in the code. Below: every trade-off, the bugs we found and fixed, and flashcards for the project round.</p>
+<nav class="nav scroll" aria-label="Sections"><a href="#decisions">Decisions</a><a href="#broke">What broke</a><a href="#languages">Languages</a><a href="#cards">Flashcards</a><a href="#code">Code map</a><a href="#numbers">Numbers</a></nav>
+<div class="map" id="map" role="group" aria-label="System route map"><svg id="mapsvg"></svg></div>
+<div class="panel" id="panel" aria-live="polite"></div>
+</div>
+</header>
+
+<section class="band" id="numbers">
+<div class="wrap">
+<h2>The numbers to remember</h2>
+<p class="lead">Each one comes from a test run or a measured call on the synthetic workbook.</p>
+<div class="figs" id="figs"></div>
+</div>
+</section>
+
+<section class="band" id="decisions" style="background:var(--tealbg)">
+<div class="wrap">
+<h2>Key decisions and their trade-offs</h2>
+<p class="lead">For each: what we chose, what we gave up, and a one-line answer you can say in the interview. Filter by area.</p>
+<div class="chips" id="chips" role="toolbar" aria-label="Filter decisions"></div>
+<div class="dec" id="dec"></div>
+</div>
+</section>
+
+<section class="band" id="broke">
+<div class="wrap two">
+<div>
+<h2>What broke, and how we fixed it</h2>
+<p class="lead">Real bugs found by tests and by live calls. Interviewers love these: each shows a check that caught something a demo would have hidden.</p>
+</div>
+<ol class="tl" id="tl"></ol>
+</div>
+</section>
+
+<section class="band" id="languages" style="background:var(--tealbg)">
+<div class="wrap">
+<h2>Every language, checked live</h2>
+<p class="lead">A full order call on live Gemini per language, written in that language's own script, and a Sarvam voice round trip (speak, then transcribe without being told the language). Asserted on backend facts: identity verified, greeting and read-back in the right script, the exact product and quantity ordered.</p>
+<div class="langs" id="langs"></div>
+<p class="foot" id="langnote"></p>
+</div>
+</section>
+
+<section class="band" id="cards">
+<div class="wrap two">
+<div>
+<h2>Flashcards for the project round</h2>
+<p class="lead">Read the question, answer out loud, then reveal. Cards you mark as known are remembered in this browser.</p>
+<p class="foot" id="known"></p>
+</div>
+<div class="card" id="card"></div>
+</div>
+</section>
+
+<section class="band" id="code" style="background:var(--tealbg)">
+<div class="wrap">
+<h2>Where everything lives in the code</h2>
+<p class="lead">For a code walkthrough: open these in this order.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>What</th><th>File</th><th>Look for</th></tr></thead><tbody id="codemap"></tbody></table></div>
+<p class="foot">Synthetic challenge data throughout; calls are simulated in the browser and no phone number is dialled.</p>
+</div>
+</section>
+
+<script>
+{
+const STATIONS=[
+ {k:"Data",t:"Load and check the workbook",what:"The Excel workbook is loaded into SQLite and checked by 19 data-quality rules (duplicates, units, stock status against units, languages across sheets).",dec:"Available_Stock_Units is authoritative: when the status text disagrees with the units, the units win and the mismatch is flagged.",why:"A model is only as honest as its inputs; every issue is listed on the Data quality page.",code:"backend/app/ingestion/"},
+ {k:"Predict",t:"When will each shop reorder each product?",what:"For 1,000 retailer × SKU pairs: reorder interval, expected date, suggested quantity, what the mapped distributor can supply now, and a confidence score with reasons.",dec:"With one dated order per pair, the interval is consumption-implied; HIGH confidence needs at least two observed repeat orders, so no pair is HIGH.",why:"Using the retailer's overall purchase frequency per SKU would mark 72% of pairs late on day one.",code:"backend/app/intelligence/replenishment.py"},
+ {k:"Prioritise",t:"Whom to call now, and why",what:"The next best action per retailer: call now, schedule, callback, resolve a complaint, escalate, skip. Hard gates first, then a transparent score.",dec:"Gates before scores: do-not-call, open complaint, pending hand-over, callback, contact limits, calling window, something sellable. Score = urgency 30% + value 25% + confidence 20% + fulfillability 15% + segment 10%.",why:"With little history a rules-plus-weights ranker is explainable; an ML ranker would be guessing.",code:"backend/app/intelligence/nba.py"},
+ {k:"Call",t:"A voice call in the retailer's language",what:"Gemini holds the conversation; Sarvam turns speech to text and back. A state machine runs the call: verify, discover, draft, read back, explicit yes.",dec:"The model proposes, the server decides. The AI acts only through a tool gateway that checks the call state, binds the retailer server-side and validates every argument.",why:"An LLM that can talk its way past a rule will eventually do so; code cannot be talked past.",code:"backend/app/conversation/"},
+ {k:"Order",t:"One transaction, never a duplicate",what:"The order is created only after the full read-back was the agent's last message and the retailer clearly said yes in their own words. Stock is re-checked inside the same transaction.",dec:"Idempotency key per draft version; the retailer's exact words are stored as evidence; billing price only, never MRP or discounts.",why:"A wrong order costs a retailer's trust; an extra \"please say yes\" costs three seconds.",code:"backend/app/services/orders.py"},
+ {k:"Learn",t:"The order feeds the next prediction",what:"A confirmed order debits the distributor's stock ledger, becomes purchase evidence, and triggers a fresh prediction and next best action for that retailer.",dec:"Predictions are append-only: a new run flips is_current and keeps the old row, so every decision can be audited later.",why:"The loop is what makes it a system rather than a dialler.",code:"backend/app/intelligence/manager.py"},
+];
+const DECISIONS=[
+ {a:"Architecture",t:"Modular monolith, not microservices",yes:"One FastAPI app with clean modules",no:"Microservices from day one",why:"One process is faster to build, test and demo; the module boundaries (ingestion, intelligence, conversation, orders, voice) are the future service boundaries.",cost:"Everything scales together; at national scale the conversation workers must split out.",say:"I drew the service boundaries in code first, so splitting later is moving folders, not redesigning."},
+ {a:"AI & safety",t:"The model proposes, the server decides",yes:"State machine + tool gateway",no:"Let the LLM run the call",why:"Six gates (verify, review, confirm, edit, do-not-call, close) live in code. The model can only call tools the current state allows.",cost:"More code and less freedom: the AI cannot improvise a step the state machine does not have.",say:"Safety rules are enforced by code the model cannot argue with; the model handles language, not permissions."},
+ {a:"AI & safety",t:"Explicit yes, in the retailer's own words",yes:"Read-back must be the last thing said, then a clear yes",no:"Accept 'ok' or the model's judgement",why:"The order needs the full read-back as the agent's last message, a quote found verbatim in the retailer's reply, and a lexicon that can veto the model in all 10 languages.",cost:"Sometimes one extra 'shall I place it? yes or no' turn.",say:"The lexicon can veto the model but never approve on its own; a wrong order is worse than a slower one."},
+ {a:"AI & safety",t:"Only add what the retailer asked for",yes:"Gateway refuses unrequested products",no:"Trust the model to judge intent",why:"Live Gemini added two products after the retailer only said 'haan' to 'do you have two minutes?'. Now a product must be named by the retailer or offered in the agent's last reply.",cost:"Indic-script messages skip the name check (names may be transliterated); the read-back still protects them.",say:"We found it in live testing, and fixed it in the server, not just the prompt."},
+ {a:"AI & safety",t:"The retailer is bound by the server",yes:"No tool takes a retailer_id",no:"Pass IDs through the model",why:"The model never sees phone numbers or contact tokens and cannot ask about another shop, so prompt injection cannot leak another retailer's data.",cost:"None worth mentioning; slightly more server plumbing.",say:"The model physically cannot name a different retailer."},
+ {a:"AI engine",t:"Gemini Flash-Lite, with a fallback model",yes:"gemini-3.5-flash-lite, fallback 3.1 Flash-Lite",no:"A larger, slower model",why:"Fastest in our check; about ₹3 of AI per order call. On overload (429/5xx) the turn retries on the fallback model, then on the main model after a 1.5 s pause.",cost:"Free-tier key: median about 6 s a turn, spikes of 16 to 24 s when Google is busy.",say:"We measured: the AI is now the small part of the cost; speech and phone minutes dominate."},
+ {a:"AI engine",t:"Force a tool call, scoped to the state",yes:"ANY mode + allowed functions per state",no:"Free text replies",why:"Gemini must act through a tool every step, and before identity is verified it cannot even emit a data-tool call.",cost:"Every reply goes through reply_to_retailer, one more step per turn.",say:"The allowed tool list changes with the call state on every request."},
+ {a:"AI engine",t:"Keep three engines behind one interface",yes:"Gemini, Claude and a rule-based engine",no:"Hard-wire one provider",why:"Switching from Claude to Gemini took one new file; with no key the rule-based engine still runs the demo, and the badge says so.",cost:"Rule-based mode understands English and Hinglish only, with fixed wording.",say:"The fallback is never silent: the console shows RULE-BASED MODE and why."},
+ {a:"Prediction",t:"Honest confidence over impressive confidence",yes:"MEDIUM and LOW only on this data",no:"Show HIGH to look good",why:"One dated order per pair cannot support a confident interval; the timing backtest is reported as not computable.",cost:"The intelligence page looks less certain.",say:"Quantity rule MAE 2.83 units against a naive 5.69; timing accuracy needs more history, and we say so."},
+ {a:"Prediction",t:"Stock from the retailer's own distributor only",yes:"Available-to-promise = snapshot − confirmed orders",no:"Promise from any distributor",why:"An order is only real if that distributor can ship it; stale stock records are disclosed on the call.",cost:"Fewer lines sold when the mapped distributor is short (₹1.8 lakh blocked in the workbook).",say:"We never promise stock we cannot deliver; we offer the in-stock alternative once."},
+ {a:"Prediction",t:"Rules and weights before machine learning",yes:"Explainable gates + weighted score",no:"Train a ranker",why:"No outcome history to learn from yet; every weight is in config/intelligence.yaml and hashed into each run.",cost:"Weights are judgement until pilot data arrives.",say:"The pilot's control group is what turns these weights into learned ones."},
+ {a:"Voice & language",t:"Sarvam for speech, the browser as fallback",yes:"Saaras v4 + Bulbul v3",no:"Browser speech only",why:"Sarvam covers all 10 Indian languages for recognition and 9 for speech; Chrome often lacks Odia and Assamese.",cost:"No Assamese voice (replies shown as text) and no transcript confidence score.",say:"Each language was round-tripped live: speak, transcribe, detect the language."},
+ {a:"Voice & language",t:"Each language in its own script, checked by code",yes:"A script check on every reply",no:"Trust the prompt",why:"The voice engine reads native script. Live Gemini greeted an Odia shop in Marathi even with the prompt rule, so now a reply in the wrong script is not sent and the model rewrites it once.",cost:"Occasionally one extra model request on a turn.",say:"Prompts are requests; anything the product depends on is checked in code."},
+ {a:"Voice & language",t:"Words that carry no language are ignored",yes:"Product names and units don't count",no:"Count every word",why:"'Parachute Coconut Oil 200 ml 5 piece chahiye' is Hinglish, not English; brand and unit words were outvoting 'chahiye'.",cost:"A small catalogue word list to maintain.",say:"Language detection looks at the words that carry language."},
+ {a:"Data & honesty",t:"Every figure says where it came from",yes:"Workbook / computed / prototype labels",no:"One blended dashboard",why:"Prototype activity starts at zero and is never presented as business results; no uplift is claimed without a control group.",cost:"Less flashy numbers.",say:"₹10.0 lakh is addressable value, not a forecast: most replenishment happens anyway."},
+ {a:"Data & honesty",t:"Append-only and audited",yes:"Prediction runs, DNC registry, audit log",no:"Overwrite in place",why:"Any decision can be replayed: which rule version, which data, which business time.",cost:"More rows; fine in SQLite, partitioned in Postgres later.",say:"Config hash and rule version are stamped on every run."},
+ {a:"Data & honesty",t:"A business clock",yes:"Snapshot, fixed or today",no:"The machine's clock",why:"The workbook is dated 20 Nov 2026; a fixed clock makes demos and tests repeatable. A test that failed after 19:00 IST taught us this.",cost:"One more concept to explain.",say:"Time is an input, so tests pin it."},
+ {a:"Scale",t:"Design for the evening peak",yes:"Pacing dialler + capacity for ~3,300 channels",no:"Size for the daily average",why:"40% of retailers prefer 17:00–19:00; 5 lakh calls a day would need ~3,333 concurrent channels then.",cost:"Contracts and load tests before going national.",say:"Peak concurrency, not daily volume, sets the bill."},
+ {a:"Scale",t:"Gated rollout, measured uplift",yes:"Pilot → region → national with gates",no:"Big-bang launch",why:"Each stage must prove something: safe capture, then uplift against a control group, then national economics.",cost:"Slower to full scale.",say:"We earn each stage with a number, not a slide."},
+ {a:"Quality",t:"Test backend facts, not wording",yes:"Asserts on states, orders, ledgers",no:"Snapshot the AI's text",why:"25 call scenarios, a 400-pair golden state table, fake-client tests for both AI engines, and opt-in live tests that spend credit.",cost:"Live tests are run by hand because they cost money.",say:"An AI's wording varies; the order it creates must not."},
+];
+const BROKE=[
+ ["Claude would have failed every turn","27 tools marked strict; the API allows 20 per request.","Only 16 strict, a startup check of the limits, and a fallback that drops strict mode.","Read the platform limits before trusting a mock."],
+ ["\"6 not 4\" was read as 4","The Hindi pattern '4 nahi' also matched '6 not'.","English 'not N' and Hindi 'N nahi' handled separately.","Negation is word order, and word order differs by language."],
+ ["A competitor's scheme became a discount request","'Dusri company scheme de rahi hai' triggered the discount escalation.","Reports about competitors become market insights unless the retailer asks us for something.","Classify intent, not keywords."],
+ ["Gemini added products nobody asked for","After a bare 'haan', two products went into the draft.","The gateway refuses products not named or offered.","Fix it in the server so every engine inherits it."],
+ ["A Tamil yes was vetoed","'சரி, ஆர்டர் போடுங்க' (OK, place the order) was not in the lexicon.","'Place / send the order' phrases for all 10 languages, native and romanised.","Safety nets must speak every language the product speaks."],
+ ["An Odia shop greeted in Marathi","Even with a prompt rule, live Gemini sometimes opened in the wrong script; it also used masculine Hindi with a female voice.","A code check on every reply's script with one rewrite; feminine forms in the prompt.","The 12-language live run caught it; prompts alone are not a guarantee."],
+ ["Typed Hinglish read back in Devanagari","The script check accepted Devanagari for a retailer typing romanised Hindi; the live test expected Hinglish back.","Romanised-Hindi speakers are held to Latin script, matching the prompt.","A lenient check is a missing check."],
+ ["Marathi 'no' and Hinglish product lines","'नको' (don't want) was not a no; 'Parachute Coconut Oil 200 ml 5 piece chahiye' was detected as English.","Added नको; product names and units no longer count toward a language.","Write the tests in every language before you trust them."],
+ ["A test failed after 7 pm","An expiry test depended on the real time of day.","The test pins its clock; the suite was re-run at five simulated hours.","Hidden inputs, like time, make flaky tests."],
+ ["Retailer 360 page crashed","A summary object was rendered as text.","Render the counts; an error boundary per page.","The browser walkthrough caught what unit tests could not."],
+];
+const CARDS=[
+ ["Why not let the LLM decide when to place the order?","Because a model can be persuaded or mistaken. The order needs a full read-back as the agent's last message, a clear yes found verbatim in the retailer's reply, and a deterministic lexicon that can veto the model in all 10 languages."],
+ ["How do you stop the AI from leaking another retailer's data?","The retailer is bound server-side; no tool takes a retailer_id, and the model never sees phone numbers. Before identity is verified, Gemini cannot even call data tools: they are not in its allowed list."],
+ ["What if Gemini is slow or down?","One retry on a fallback model for 429/5xx/timeouts; then a safe 'please repeat' template. Two failed turns end the call politely and book a callback. With no key at all, the rule-based engine runs."],
+ ["How do you know the prediction is any good?","Quantity: one-step backtest MAE 2.83 units against 5.69 for a naive baseline. Timing: not computable on this data (one dated order per pair), and we say so. A pilot with a control group measures real uplift."],
+ ["Why is no prediction HIGH confidence?","HIGH requires at least two observed repeat-order intervals per pair. The workbook has one dated order per pair, so MEDIUM or LOW is the honest answer."],
+ ["How would you scale to 5 lakh retailers?","Gated stages: pilot, region, national. Size for the evening peak (~3,333 concurrent channels at 5 lakh calls a day), stateless conversation workers, Postgres, Redis, an event queue, a pacing dialler, negotiated AI and speech capacity."],
+ ["What does a call cost?","About ₹9–20 per connected call: Gemini ~₹3 (measured), speech ₹4–8, telephony ₹1.6–6. About ₹34–80 per order at 25% conversion. Speech and phone minutes now dominate."],
+ ["How do you handle 10 languages?","Gemini replies in the retailer's language and script with an English gloss for the operator; Sarvam recognises all 10 and speaks 9; the confirmation lexicon knows yes, no, ok and 'place the order' in all 10. Each was checked live."],
+ ["What happens if the retailer asks for a discount?","The agent never offers one. It says it cannot, records a DISCOUNT_REQUEST escalation for the sales team, and keeps the billing price. A guard blocks any discount wording or invented price."],
+ ["What if stock runs out mid-call?","Stock is the mapped distributor's available-to-promise. If short, the agent says how much is available and asks; it never reduces silently. The confirm transaction re-checks stock."],
+ ["Why a modular monolith?","Fastest to build, test and demo as one process; the modules are the future services, so splitting later is mechanical."],
+ ["What did live testing find that unit tests missed?","Gemini adding unrequested products, a Tamil yes the checker vetoed, Odia greeted in the wrong script, and Google's overload latency. All fixed and now covered by tests."],
+];
+const CODE=[
+ ["Call state machine and the six gates","backend/app/conversation/state_machine.py","TRANSITIONS, TOOL_STATES"],
+ ["Tool gateway (state checks, retailer binding)","backend/app/conversation/tools.py","Gateway.execute, _product_on_the_table, _confirm"],
+ ["Gemini engine","backend/app/conversation/providers/gemini.py","config() allowed_function_names, _generate fallback"],
+ ["Shared prompt and turn state","backend/app/conversation/providers/common.py","SYSTEM_PROMPT, turn_state_note"],
+ ["Output guards","backend/app/conversation/guards.py","disclosure, discount, fidelity, shelf"],
+ ["Confirmation lexicon (10 languages)","backend/app/services/confirmation.py","STRONG, WEAK, NEGATE, combine"],
+ ["Replenishment engine","backend/app/intelligence/replenishment.py","interval, confidence, quantity bounds"],
+ ["Next best action","backend/app/intelligence/nba.py","gates G1–G7, score weights"],
+ ["Orders: one transaction, idempotent","backend/app/services/orders.py","confirm_order"],
+ ["Voice: Sarvam client","backend/app/voice/sarvam.py","transcribe, synthesize"],
+ ["Live call page","frontend/src/pages/LiveCall.tsx","push to talk, order panel"],
+ ["Live language check","backend/tests/test_llm_live_languages.py","CASES per language"],
+];
+const FIGS=[["1,000","retailer × SKU pairs scored"],["₹10.0 lakh","fulfillable reorder value (addressable, not a forecast)"],["28","retailers to call now at 12:30"],["753 + 21","automated tests passing"],["12 / 12","languages: live order calls passed"],["10 / 10","voice round trips on Sarvam"],["₹3","Gemini cost of a full order call"],["6.1 s","median Gemini turn (spikes 16–24 s)"]];
+const LANGS=[{"name": "Hindi", "order": "pass", "note": "", "voice": "pass", "sec": "8.0"}, {"name": "Hinglish", "order": "pass", "note": "", "voice": "pass", "sec": "12.6"}, {"name": "English", "order": "pass", "note": "", "voice": "pass", "sec": "19.5"}, {"name": "Tamil", "order": "pass", "note": "", "voice": "pass", "sec": "8.0"}, {"name": "Telugu", "order": "pass", "note": "", "voice": "pass", "sec": "6.9"}, {"name": "Kannada", "order": "pass", "note": "", "voice": "pass", "sec": "10.1"}, {"name": "Malayalam", "order": "pass", "note": "", "voice": "pass", "sec": "8.3"}, {"name": "Marathi", "order": "pass", "note": "", "voice": "pass", "sec": "5.5"}, {"name": "Bengali", "order": "pass", "note": "", "voice": "pass", "sec": "9.3"}, {"name": "Gujarati", "order": "pass", "note": "", "voice": "pass", "sec": "11.6"}, {"name": "Odia", "order": "pass", "note": "", "voice": "pass", "sec": "4.6"}, {"name": "Assamese", "order": "pass", "note": "", "voice": "text", "sec": "5.7"}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+const svg=document.getElementById("mapsvg"),panel=document.getElementById("panel");
+let cur=3;
+const show=i=>{cur=i;const s=STATIONS[i];panel.innerHTML=`<div><div class="kick">Station ${i+1} of 6 · ${esc(s.k)}</div><h3 style="font-size:24px;margin:4px 0 8px">${esc(s.t)}</h3><p>${esc(s.what)}</p><p class="code">${esc(s.code)}</p></div><dl><dt>Decision</dt><dd>${esc(s.dec)}</dd><dt>Why</dt><dd>${esc(s.why)}</dd></dl>`;draw()};
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight,vert=W<620,n=STATIONS.length;
+ const pt=i=>vert?[W*0.22,40+i*(H-80)/(n-1)]:[60+i*(W-120)/(n-1),H*0.42];
+ let d="";STATIONS.forEach((s,i)=>{const[x,y]=pt(i);d+=(i?"L":"M")+x+" "+y});
+ const[cx,cy]=pt(3),loop=vert?`M${cx} ${cy-24} C ${cx-80} ${cy-55}, ${cx-80} ${cy+55}, ${cx} ${cy+24}`:`M${cx-30} ${cy+18} C ${cx-60} ${cy+95}, ${cx+60} ${cy+95}, ${cx+30} ${cy+18}`;
+ let h=`<path d="${d}" stroke="#7fc4d2" stroke-width="12" fill="none" stroke-linecap="round"/><path d="${loop}" stroke="var(--saf)" stroke-width="6" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+ h+=`<text x="${vert?cx+34:cx}" y="${vert?cy+30:cy+104}" fill="#f4cf8f" font-size="13" text-anchor="${vert?"start":"middle"}">verify · discover · read back · yes</text>`;
+ STATIONS.forEach((s,i)=>{const[x,y]=pt(i),on=i===cur;
+  h+=`<g class="st" tabindex="0" role="button" aria-pressed="${on}" aria-label="${esc(s.k)}: ${esc(s.t)}" data-i="${i}"><circle cx="${x}" cy="${y}" r="26" fill="transparent"/><circle class="ring" cx="${x}" cy="${y}" r="${on?19:15}" fill="${on?"var(--saf)":"#ffffff"}" stroke="#0f4c5c" stroke-width="5"/>`+
+  `<text x="${vert?x+34:x}" y="${vert?y+6:y-34}" fill="#ffffff" font-size="${on?18:16}" font-weight="${on?800:600}" text-anchor="${vert?"start":"middle"}">${esc(s.k)}</text></g>`});
+ svg.innerHTML=h;
+ svg.querySelectorAll(".st").forEach(g=>{const go=()=>show(+g.dataset.i);g.addEventListener("click",go);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();show((cur+1)%n);svg.querySelectorAll(".st")[cur].focus()}if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();show((cur+n-1)%n);svg.querySelectorAll(".st")[cur].focus()}})})};
+const ro=new ResizeObserver(draw);ro.observe(svg);show(3);
+
+document.getElementById("figs").innerHTML=FIGS.map(([v,l])=>`<div class="fg"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+
+const areas=["All",...new Set(DECISIONS.map(d=>d.a))];let area="All";
+const chips=document.getElementById("chips"),dec=document.getElementById("dec");
+const renderDec=()=>{chips.innerHTML=areas.map(a=>`<button type="button" aria-pressed="${a===area}" data-a="${esc(a)}">${esc(a)} <span style="opacity:.7">${a==="All"?DECISIONS.length:DECISIONS.filter(d=>d.a===a).length}</span></button>`).join("");
+ dec.innerHTML=DECISIONS.filter(d=>area==="All"||d.a===area).map(d=>`<article class="d"><div class="tag">${esc(d.a)}</div><h3>${esc(d.t)}</h3><div class="vs"><div class="yes">Chose: ${esc(d.yes)}</div><div class="no">Over: ${esc(d.no)}</div></div><p>${esc(d.why)}</p><details><summary>Trade-off and how to say it</summary><p class="cost"><b>What it cost:</b> ${esc(d.cost)}</p><div class="say"><b>Say:</b> ${esc(d.say)}</div></details></article>`).join("");
+ chips.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{area=b.dataset.a;renderDec()}))};
+renderDec();
+
+document.getElementById("tl").innerHTML=BROKE.map(([t,why,fix,l])=>`<li><h3>${esc(t)}</h3><p>${esc(why)}</p><p class="fix">Fixed: ${esc(fix)}</p><p class="lesson">Lesson: ${esc(l)}</p></li>`).join("");
+
+const langs=document.getElementById("langs");
+langs.innerHTML=LANGS.map(l=>`<div class="lg"><b>${esc(l.name)}</b><span class="${l.order==="pass"?"ok":l.order==="fail"?"bad":"wait"}">${l.order==="pass"?"✓ order placed":l.order==="fail"?"✗ "+esc(l.note||"failed"):"not run"}</span><br><span class="${l.voice==="pass"?"ok":l.voice==="text"?"wait":"wait"}">${l.voice==="pass"?"✓ voice round trip":l.voice==="text"?"recognition only, replies as text":esc(l.voice)}</span>${l.sec?`<br><span class="foot">median ${esc(l.sec)} s a turn</span>`:""}</div>`).join("");
+document.getElementById("langnote").textContent="Live Gemini calls ran on a free-tier key; turn times vary with Google's load. English and Hinglish callers are Hindi-preferring shops speaking English or romanised Hindi.";
+
+const KEY="study-guide-known";let known=[];try{known=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){known=[]}
+let ci=0,open=false;const card=document.getElementById("card"),kn=document.getElementById("known");
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(known))}catch(e){}};
+const renderCard=()=>{const[q,a]=CARDS[ci],isK=known.includes(ci);
+ card.innerHTML=`<div><div class="cnt">Card ${ci+1} of ${CARDS.length}${isK?" · marked known":""}</div><p class="q">${esc(q)}</p>${open?`<div class="a">${esc(a)}</div>`:""}</div><div class="row"><button class="btn solid" id="rev" type="button">${open?"Hide answer":"Reveal answer"}</button><button class="btn" id="kn" type="button">${isK?"Unmark":"I know this"}</button><button class="btn" id="nx" type="button">Next card</button></div>`;
+ kn.textContent=`${known.length} of ${CARDS.length} marked as known.`;
+ card.querySelector("#rev").addEventListener("click",()=>{open=!open;renderCard()});
+ card.querySelector("#kn").addEventListener("click",()=>{known=isK?known.filter(x=>x!==ci):[...known,ci];save();renderCard()});
+ card.querySelector("#nx").addEventListener("click",()=>{ci=(ci+1)%CARDS.length;open=false;renderCard()})};
+renderCard();
+
+document.getElementById("codemap").innerHTML=CODE.map(([w,f,l])=>`<tr><td data-l="What">${esc(w)}</td><td data-l="File"><span class="code">${esc(f)}</span></td><td data-l="Look for">${esc(l)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
