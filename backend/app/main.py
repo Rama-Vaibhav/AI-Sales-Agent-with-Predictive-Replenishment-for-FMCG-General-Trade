@@ -1,6 +1,7 @@
 """FastAPI application factory.
 
 Run:  uv run uvicorn app.main:create_app --factory --reload   (from the backend/ folder)
+      `uvicorn app.main:app` works too.
 """
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-import app.db.models  # noqa: F401  (registers tables)
+from app.db import models as _models  # noqa: F401  (registers tables; `import app.db.models` would bind `app` to the package)
 from app.api.routers import (
     analytics,
     calls,
@@ -94,3 +95,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
               exceptions.router, calls.router, voice.router, analytics.router, dashboard.router):
         app.include_router(r, prefix="/api")
     return app
+
+
+def __getattr__(name: str):
+    # Built on first access, so `uvicorn app.main:app` works and importing this module still builds nothing
+    if name == "app":
+        return create_app()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

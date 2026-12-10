@@ -81,7 +81,18 @@ uv run python -m app.cli providers
 
 When a key is picked up correctly you'll see `"effective": "gemini"` / `"effective": "sarvam"` and `"key_present": true`. The command never prints the key itself.
 
-## 5. Run the backend
+## 5. Start the app (one command)
+From the project root folder:
+
+```bash
+./start.sh
+```
+
+It installs dependencies on the first run, stops any copy of the app still running from an earlier start, starts the backend (port 8000), waits until it is ready, then starts the live agent dashboard. Open <http://localhost:5173> in Chrome and allow the microphone. **Ctrl+C** stops both.
+
+To start the two parts by hand instead (for example on Windows), use 5a and 5b.
+
+## 5a. Run the backend by hand
 ```bash
 cd backend
 uv sync                                   # first time only: installs dependencies
@@ -111,6 +122,8 @@ npm run dev                                # opens the live agent dashboard on h
 ```
 
 The console calls the API through the dev server (`/api` is proxied to port 8000), so no extra setup is needed.
+
+If `npm run dev` stops with **Found another Vite dev process for this project**, the dashboard is already running in another terminal: use that one, or stop it there with Ctrl+C first. `./start.sh` stops old copies for you.
 
 ```bash
 npm test            # unit tests

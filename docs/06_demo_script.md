@@ -8,13 +8,12 @@ Every retailer line below is taken from an automated scenario test that passes o
 
 ## Before you start (2 minutes, once)
 
-1. **Fresh database.** Each retailer can be called once per day (contact limits), so start clean:
+1. **Fresh database.** Each retailer can be called once per day (contact limits), so start clean, then start the app from the project root folder:
    ```bash
-   cd backend
-   uv run python -m app.cli init-db --reset
-   uv run uvicorn app.main:create_app --factory --port 8000
+   (cd backend && uv run python -m app.cli init-db --reset)
+   ./start.sh
    ```
-2. **Dashboard.** In a second terminal: `cd frontend && npm run dev`, then open <http://localhost:5173>. It opens on the **live agent dashboard**: one screen with the transcript, tool calls, session state and cart. The pages below are behind its **Console** link.
+2. **Dashboard.** Open <http://localhost:5173> in Chrome. It opens on the **live agent dashboard**: one screen with the transcript, tool calls, session state and cart. The pages below are behind its **Console** link.
    - **To test live by voice:** choose a retailer (or a preset), press **Window start** if its calling window is closed, press **Start Call**, then hold **Hold / Click to Speak** and answer as the shopkeeper. Leave **STT language** on Auto-detect, or force a language if recognition picks the wrong one.
    - **Every agent turn** shows its STT, LLM and TTS time. **Replay** plays it again.
    - **End & Reset** clears that retailer's test calls and orders, so you can call it again at once.

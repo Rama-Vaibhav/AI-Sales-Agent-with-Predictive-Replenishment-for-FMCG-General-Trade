@@ -1,6 +1,13 @@
 """HTTP API contracts for Phase 2 endpoints."""
 from decimal import Decimal
 
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from uvicorn.importer import import_from_string
+
+from app import main as app_main
+from tests.conftest import make_settings
+
 
 def test_health_reports_db_ingestion_and_provider_fallbacks(client):
     body = client.get("/api/health").json()
@@ -14,6 +21,15 @@ def test_health_reports_db_ingestion_and_provider_fallbacks(client):
 def test_responses_carry_correlation_id(client):
     r = client.get("/api/health", headers={"X-Correlation-ID": "abc123"})
     assert r.headers["X-Correlation-ID"] == "abc123"
+
+
+def test_uvicorn_app_main_app_is_the_fastapi_app(tmp_path, monkeypatch):
+    # A plain `import app.x` in main.py would resolve this to the package: uvicorn starts, then fails every request
+    monkeypatch.setattr(app_main, "Settings", lambda: make_settings(tmp_path))
+    loaded = import_from_string("app.main:app")
+    assert isinstance(loaded, FastAPI)
+    with TestClient(loaded) as client:
+        assert client.get("/api/health").status_code == 200
 
 
 def test_retailer_list_and_filters(client):

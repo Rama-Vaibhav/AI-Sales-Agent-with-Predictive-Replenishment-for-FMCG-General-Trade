@@ -60,7 +60,15 @@ workbook ─► ingestion + data-quality checks ─► replenishment predictions
 
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/) (Python 3.12+) and Node 20+.
+You need [uv](https://docs.astral.sh/uv/) (Python 3.12+) and Node 20+. From the project root folder:
+
+```bash
+./start.sh           # installs dependencies on the first run, then starts the backend and the dashboard
+```
+
+Open <http://localhost:5173> in Chrome and allow the microphone. Ctrl+C stops both servers.
+
+To start the two parts by hand instead (for example on Windows):
 
 ```bash
 # 1. backend: loads the workbook on first start
