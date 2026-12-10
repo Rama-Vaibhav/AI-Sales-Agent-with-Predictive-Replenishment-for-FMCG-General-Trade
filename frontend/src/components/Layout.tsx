@@ -7,7 +7,8 @@ import { ErrorBoundary } from "./ErrorBoundary";
 import { Badge, cx, DataNote } from "./ui";
 
 const NAV = [
-  { to: "/", label: "Overview", end: true },
+  { to: "/", label: "← Live agent dashboard", end: true },
+  { to: "/overview", label: "Overview" },
   { to: "/replenishment", label: "Replenishment intelligence" },
   { to: "/queue", label: "Today's call queue" },
   { to: "/retailers", label: "Retailer 360" },

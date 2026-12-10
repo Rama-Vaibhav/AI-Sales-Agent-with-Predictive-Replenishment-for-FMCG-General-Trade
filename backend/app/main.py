@@ -11,7 +11,18 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import app.db.models  # noqa: F401  (registers tables)
-from app.api.routers import analytics, calls, catalog, exceptions, intelligence, orders, retailers, system, voice
+from app.api.routers import (
+    analytics,
+    calls,
+    catalog,
+    dashboard,
+    exceptions,
+    intelligence,
+    orders,
+    retailers,
+    system,
+    voice,
+)
 from app.config import Settings, load_intelligence_config
 from app.conversation.orchestrator import Orchestrator
 from app.core.clock import BusinessClock, active_ingestion_run
@@ -80,6 +91,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                        allow_methods=["*"], allow_headers=["*"], expose_headers=["X-Correlation-ID"])
     install_error_handling(app)
     for r in (system.router, retailers.router, catalog.router, intelligence.router, orders.router,
-              exceptions.router, calls.router, voice.router, analytics.router):
+              exceptions.router, calls.router, voice.router, analytics.router, dashboard.router):
         app.include_router(r, prefix="/api")
     return app

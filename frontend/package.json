@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "node e2e/walkthrough.mjs"
+    "e2e": "node e2e/walkthrough.mjs",
+    "e2e:agent": "node e2e/agent_dashboard.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",

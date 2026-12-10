@@ -41,14 +41,20 @@ workbook ─► ingestion + data-quality checks ─► replenishment predictions
   - the stock check is repeated inside the confirming transaction;
   - idempotent, so a repeated yes never creates a duplicate;
   - every order keeps the retailer's exact words.
-- **Operator console:** nine pages (overview, replenishment, call queue, Retailer 360, live call, orders, exceptions, analytics, data quality and settings). Every figure is computed from stored records and labelled with its source.
+- **Live agent dashboard (home screen):** one screen to run a call and watch everything it does. Pick a retailer, set the simulated time, press **Start Call**, then hold the mic (or type) and answer as the shopkeeper. Four panels:
+  1. **Live transcript:** each turn shows its language and how long speech-to-text, the AI engine and text-to-speech took, with a Replay button.
+  2. **Tool calls:** every tool the agent called, grouped by turn, with input, result (OK or the blocking error) and each state change with the number of tools it unlocks.
+  3. **Session state:** identity, the privacy gate, order status, active tools, language heard and spoken, the pre-call brief and the call's audit log.
+  4. **Cart & order:** the order lines and the order JSON, including the retailer's exact words of confirmation.
+
+  **End & Reset** clears the retailer's test calls and orders so the same shop can be called again.
+- **Operator console** (the **Console** link): nine pages (overview, replenishment, call queue, Retailer 360, live call, orders, exceptions, analytics, data quality and settings). Every figure is computed from stored records and labelled with its source.
 
 ## Submission files
 
 | File | What it is |
 |---|---|
-| [submission/Solution_Presentation.pdf](submission/Solution_Presentation.pdf) ([.pptx](submission/Solution_Presentation.pptx)) | 5 slides: solution architecture, technology stack, key integrations, proof |
-| [submission/Scalability_Approach.pdf](submission/Scalability_Approach.pdf) ([.pptx](submission/Scalability_Approach.pptx)) | 3 slides: pilot to 5 lakh retailers across geographies and languages |
+| [submission/Marico_AI_Sales_Agent_Presentation.pdf](submission/Marico_AI_Sales_Agent_Presentation.pdf) ([.pptx](submission/Marico_AI_Sales_Agent_Presentation.pptx)) | 16 slides with speaker notes, covering deliverables A to E: the problem, the live agent dashboard, surprise scenarios, architecture and technology stack, the six call gates, business logic (when to call, what and how much to recommend, cross-sell, escalation), proof, business impact, scaling to 5 lakh retailers with unit economics, and the roadmap to production |
 | [docs/study_guide.html](docs/study_guide.html) | Interactive guide to the design: route map, decisions and trade-offs, bugs found, flashcards (download and open in a browser) |
 | [docs/testing_report.md](docs/testing_report.md) | Generated test results, including the live check in every language |
 
@@ -65,7 +71,7 @@ uv run uvicorn app.main:create_app --factory --reload --port 8000
 # 2. console, in a second terminal
 cd frontend
 npm install
-npm run dev          # http://localhost:5173
+npm run dev          # http://localhost:5173 opens the live agent dashboard
 ```
 
 API documentation is at <http://localhost:8000/docs>.
@@ -81,6 +87,8 @@ The fallback is never silent: the console shows the active mode and the reason f
 
 ## Demo
 
+**Quickest test:** open <http://localhost:5173>, choose the **R024 · Hindi order** preset, press **Start Call** and answer by voice or text (the scenario hints under the transcript give a line for each of the 19 workbook scenarios). Press **End & Reset** to call the same retailer again.
+
 [docs/06_demo_script.md](docs/06_demo_script.md) is a 15-minute script. Pin the business clock to 20 Nov 2026 12:30, then:
 1. Walk through the intelligence and the queue.
 2. Place an order on a Hinglish call, including a change after the read-back.
@@ -93,6 +101,7 @@ The fallback is never silent: the console shows the active mode and the reason f
 cd backend  && uv run pytest              # 753 tests: rules, engines, state machine, 25 call scenarios, voice, end-to-end loop
 cd frontend && npm test && npm run typecheck
 cd frontend && npm run e2e                # browser walkthrough (rule-based engine, fresh database, fixed clock, Chrome; see docs/testing_notes.md)
+cd frontend && npm run e2e:agent          # the live agent dashboard: an order call, End & Reset, a do-not-call refusal
 cd backend  && uv run python scripts/testing_report.py   # regenerates docs/testing_report.md
 ```
 

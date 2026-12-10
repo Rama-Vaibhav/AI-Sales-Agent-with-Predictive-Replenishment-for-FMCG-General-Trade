@@ -1,0 +1,104 @@
+/** Small pure helpers for the live agent dashboard (kept apart so they can be unit-tested). */
+import type { CallView, Message, Timings } from "../../api/types";
+
+/** Internal language code -> the Sarvam / BCP-47 code shown on each turn (Odia is od-IN at Sarvam). */
+export const SPEECH_CODE: Record<string, string> = {
+  en: "en-IN", hi: "hi-IN", "hi-Latn": "hi-IN", mr: "mr-IN", ta: "ta-IN", te: "te-IN", kn: "kn-IN", ml: "ml-IN",
+  bn: "bn-IN", as: "as-IN", gu: "gu-IN", or: "od-IN",
+};
+
+export function speechCode(lang: string | null | undefined): string {
+  if (!lang) return "–";
+  return lang === "hi-Latn" ? "hi-IN (Latin)" : SPEECH_CODE[lang] ?? lang;
+}
+
+/** STT language choices: auto-detect, or force one language. */
+export const STT_CHOICES: { value: string; label: string }[] = [
+  { value: "unknown", label: "Auto-detect" },
+  { value: "hi-IN", label: "Hindi" }, { value: "en-IN", label: "English" }, { value: "mr-IN", label: "Marathi" },
+  { value: "ta-IN", label: "Tamil" }, { value: "te-IN", label: "Telugu" }, { value: "kn-IN", label: "Kannada" },
+  { value: "ml-IN", label: "Malayalam" }, { value: "bn-IN", label: "Bengali" }, { value: "gu-IN", label: "Gujarati" },
+  { value: "od-IN", label: "Odia" }, { value: "as-IN", label: "Assamese" },
+];
+
+/** The spoken turns (agent and retailer), numbered from 0 like the transcript. */
+export function spokenTurns(messages: Message[]): { m: Message; turn: number }[] {
+  let turn = 0;
+  return messages.filter((m) => m.role === "agent" || m.role === "retailer").map((m) => ({ m, turn: turn++ }));
+}
+
+export function timingsOf(m: Message): Timings {
+  return ((m.tool_result as { timings?: Timings } | null)?.timings) ?? {};
+}
+
+export function totalMs(t: Timings): number | null {
+  const parts = [t.stt_ms, t.llm_ms, t.tts_ms].filter((x): x is number => typeof x === "number");
+  return parts.length ? parts.reduce((a, b) => a + b, 0) : null;
+}
+
+export function ms(v: number | null | undefined): string {
+  return typeof v === "number" ? `${v.toLocaleString("en-IN")} ms` : "–";
+}
+
+/** Tool calls grouped under the spoken turn that triggered them. */
+export interface TurnGroup { turn: number; role: "agent" | "retailer"; tools: Message[] }
+
+export function toolGroups(messages: Message[]): TurnGroup[] {
+  const groups: TurnGroup[] = [];
+  let turn = 0;
+  for (const m of messages) {
+    if (m.role === "agent" || m.role === "retailer") {
+      groups.push({ turn: turn++, role: m.role, tools: [] });
+    } else if (m.role === "tool") {
+      if (!groups.length) groups.push({ turn: 0, role: "agent", tools: [] });
+      groups[groups.length - 1].tools.push(m);
+    }
+  }
+  return groups;
+}
+
+export function toolOk(m: Message): boolean {
+  return (m.tool_result as { ok?: boolean } | null)?.ok !== false;
+}
+
+export function toolStatus(m: Message): string {
+  const r = (m.tool_result ?? {}) as { ok?: boolean; error?: string };
+  return r.ok === false ? String(r.error ?? "ERROR") : "OK";
+}
+
+/** What the order panel shows as JSON: the cart, the confirmation and the call metadata. */
+export function cartJson(call: CallView, simulatedTime: string | null): Record<string, unknown> {
+  const draft = call.drafts.length ? call.drafts[call.drafts.length - 1] : null;
+  const order = call.orders.length ? call.orders[call.orders.length - 1] : null;
+  const lines = draft?.lines ?? [];
+  const units = lines.reduce((a, l) => a + l.quantity_units, 0);
+  return {
+    retailer_id: call.retailer_id,
+    distributor_id: call.context_snapshot.distributor_id,
+    draft: draft ? { id: draft.id, version: draft.version, status: draft.status,
+      read_back_version: draft.last_summary_version } : null,
+    lines: lines.map((l) => ({
+      sku_id: l.sku_id, product: l.product, quantity_units: l.quantity_units,
+      unit_price_inr: Number(l.unit_price_inr), line_total_inr: Number(l.line_total_inr),
+      retailer_said: l.original_expression,
+    })),
+    total_units: units,
+    order_value_inr: draft ? Number(draft.total_inr) : 0,
+    confirmation: order ? {
+      status: "CONFIRMED", order_id: order.order_id, confirmation_utterance: order.confirmation_quote,
+      draft_version: order.draft_version, confirmed_at: order.confirmed_at,
+    } : {
+      status: draft?.status === "ABANDONED" ? "ABANDONED"
+        : draft && draft.last_summary_version === draft.version ? "AWAITING_YES" : draft ? "NOT_READ_BACK" : "NO_ORDER",
+    },
+    call_metadata: {
+      simulated_call_time: simulatedTime,
+      preferred_language: call.language_initial,
+      current_language: call.language_current,
+      tts_language: speechCode(call.language_current),
+      engine: call.llm_provider,
+      state: call.state,
+      outcome: call.outcome,
+    },
+  };
+}

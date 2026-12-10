@@ -26,7 +26,7 @@ async function visit(path, name, waitText) {
   console.log("ok", path);
 }
 
-await visit("/", "01-overview", "Calls attempted");
+await visit("/overview", "01-overview", "Calls attempted");
 await visit("/replenishment", "02-replenishment", "Retailer × SKU predictions");
 await page.getByRole("button", { name: "Why?" }).first().click();
 await page.waitForTimeout(300);
@@ -77,7 +77,7 @@ await page.screenshot({ path: `${OUT}/09c-feedback.png`, fullPage: true });
 await visit("/analytics", "10-analytics", "Prediction evaluation");
 await visit("/settings", "11-settings", "Voice capability by language");
 await visit("/calls", "12-calls", "Recent calls");
-await visit("/", "13-overview-after", "Calls attempted");
+await visit("/overview", "13-overview-after", "Calls attempted");
 await browser.close();
 console.log("PROBLEMS", problems.length);
 for (const p of problems) console.log(p);

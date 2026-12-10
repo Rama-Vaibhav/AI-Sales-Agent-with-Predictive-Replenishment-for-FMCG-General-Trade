@@ -15,13 +15,16 @@ const ReplenishmentPage = lazy(() => import("./pages/Replenishment").then((m) =>
 const RetailerListPage = lazy(() => import("./pages/Retailers").then((m) => ({ default: m.RetailerListPage })));
 const RetailerPage = lazy(() => import("./pages/Retailers").then((m) => ({ default: m.RetailerPage })));
 const SettingsPage = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsPage })));
+const AgentDashboardPage = lazy(() => import("./pages/agent/AgentDashboard").then((m) => ({ default: m.AgentDashboardPage })));
 
 export function App() {
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
+        {/* the live agent dashboard is the home screen; the analysis console sits behind it */}
+        <Route index element={<AgentDashboardPage />} />
         <Route element={<Layout />}>
-          <Route index element={<OverviewPage />} />
+          <Route path="overview" element={<OverviewPage />} />
           <Route path="replenishment" element={<ReplenishmentPage />} />
           <Route path="queue" element={<CallQueuePage />} />
           <Route path="retailers" element={<RetailerListPage />} />

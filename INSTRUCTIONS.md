@@ -79,7 +79,7 @@ cd backend
 uv run python -m app.cli providers
 ```
 
-When a key is picked up correctly you'll see `"effective": "anthropic"` / `"effective": "sarvam"` and `"key_present": true`. The command never prints the key itself.
+When a key is picked up correctly you'll see `"effective": "gemini"` / `"effective": "sarvam"` and `"key_present": true`. The command never prints the key itself.
 
 ## 5. Run the backend
 ```bash
@@ -101,13 +101,13 @@ uv run python -m app.cli report               # regenerate docs/data_validation_
 uv run python -m app.cli init-db --reset      # wipe the local database (deletes demo calls/orders)
 ```
 
-## 5b. Run the operator console (frontend)
+## 5b. Run the live agent dashboard and console (frontend)
 In a second terminal, with the backend running:
 
 ```bash
 cd frontend
 npm install                                # first time only
-npm run dev                                # opens on http://localhost:5173
+npm run dev                                # opens the live agent dashboard on http://localhost:5173
 ```
 
 The console calls the API through the dev server (`/api` is proxied to port 8000), so no extra setup is needed.
@@ -117,6 +117,7 @@ npm test            # unit tests
 npm run typecheck   # TypeScript check
 npm run build       # production build into dist/
 npm run e2e         # scripted browser walkthrough (see README: needs a fresh database and Chrome)
+npm run e2e:agent   # scripted check of the live agent dashboard (same needs)
 ```
 
 ## 6. Security checklist

@@ -364,6 +364,8 @@ export interface Message {
   tool_result: Record<string, unknown> | null;
   state_before: string | null;
   state_after: string | null;
+  /** how many tools the engine may call after this message's state change (0 once the call has ended) */
+  tools_active_after?: number | null;
   created_at: string;
 }
 
@@ -546,3 +548,54 @@ export interface Evaluation {
   diagnostics: Record<string, unknown> | null;
   outcome_checks: { label: string; count: number; rows: unknown[] } | null;
 }
+
+// ---------------------------------------------------------------- live agent dashboard
+export interface BlockedReason { code: string; message: string; retry_after?: string | null }
+
+export interface DashboardRetailer {
+  retailer_id: string;
+  name: string;
+  city: string;
+  state: string;
+  segment: string;
+  outlet_type: string;
+  distributor_id: string;
+  language: string;
+  language_name: string;
+  sarvam_code: string;
+  stt_available: boolean;
+  tts_available: boolean;
+  window: string | null;
+  window_start: string | null;
+  window_end: string | null;
+  eligible: boolean;
+  blocked_reasons: BlockedReason[];
+  nba: { action: string; priority_score: number | null; tier: string | null; urgency: number | null;
+    explanation: string } | null;
+  live_call_id: string | null;
+}
+
+export interface DashboardRetailers { clock: ClockState; retailers: DashboardRetailer[] }
+
+export interface ScenarioHint {
+  scenario_id: string;
+  name: string;
+  setup: string;
+  expected_behaviour: string;
+  pass_criteria: string;
+  sample_line: string | null;
+}
+
+export interface ScenarioHints { identity_line: string; scenarios: ScenarioHint[] }
+
+export interface AuditRow {
+  id: number;
+  at: string;
+  actor: string;
+  action: string;
+  entity_type: string | null;
+  entity_id: string | null;
+  payload: Record<string, unknown>;
+}
+
+export interface Timings { stt_ms?: number | null; llm_ms?: number | null; tts_ms?: number | null }

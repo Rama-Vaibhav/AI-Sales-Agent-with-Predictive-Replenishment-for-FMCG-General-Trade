@@ -14,7 +14,10 @@ Every retailer line below is taken from an automated scenario test that passes o
    uv run python -m app.cli init-db --reset
    uv run uvicorn app.main:create_app --factory --port 8000
    ```
-2. **Console.** In a second terminal: `cd frontend && npm run dev`, then open <http://localhost:5173>.
+2. **Dashboard.** In a second terminal: `cd frontend && npm run dev`, then open <http://localhost:5173>. It opens on the **live agent dashboard**: one screen with the transcript, tool calls, session state and cart. The pages below are behind its **Console** link.
+   - **To test live by voice:** choose a retailer (or a preset), press **Window start** if its calling window is closed, press **Start Call**, then hold **Hold / Click to Speak** and answer as the shopkeeper. Leave **STT language** on Auto-detect, or force a language if recognition picks the wrong one.
+   - **Every agent turn** shows its STT, LLM and TTS time. **Replay** plays it again.
+   - **End & Reset** clears that retailer's test calls and orders, so you can call it again at once.
 3. **Pin the business clock.** Go to **Data quality & settings → Business clock**, choose **Fixed time** `2026-11-20 12:30` and press **Apply**. At that time the retailers below are in their calling window and eligible. You can also set `BUSINESS_CLOCK_MODE=fixed` and `BUSINESS_CLOCK_FIXED_DATETIME=2026-11-20T12:30:00` in `.env`.
 4. **Check the mode badge** in the top bar.
    - **AI MODE (Gemini):** the default when `GEMINI_API_KEY` is set. Every workbook language works, each in its own script. A turn usually takes a few seconds, sometimes longer when Google is busy.

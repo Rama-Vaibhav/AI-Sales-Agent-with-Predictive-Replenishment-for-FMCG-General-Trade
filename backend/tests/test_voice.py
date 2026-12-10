@@ -135,6 +135,19 @@ def test_spoken_turn_end_to_end(env):
     assert said["language"] == "hi-Latn" and said["stt_confidence"] is None
 
 
+def test_browser_recording_type_is_sent_without_codec_parameters(env):
+    """Chrome labels recordings "audio/webm;codecs=opus"; Sarvam rejects that label (HTTP 400) but accepts
+    "audio/webm"."""
+    app, client, fake = env
+    v = start(client, "R031")
+    fake.stt.append(stt_ok("haan ji, main hi bol raha hoon"))
+    r = client.post(f"/api/calls/{v['call_id']}/audio",
+                    files={"file": ("turn.webm", b"\x1aE\xdf\xa3fake-webm", "audio/webm;codecs=opus")})
+    assert r.status_code == 200, r.text
+    (stt_req,) = fake.of("/speech-to-text")
+    assert b"Content-Type: audio/webm\r\n" in stt_req.content and b"codecs" not in stt_req.content
+
+
 def test_opening_line_speech_is_cached_per_message(env):
     app, client, fake = env
     v = start(client, "R033")

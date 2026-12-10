@@ -164,15 +164,18 @@ export function base64ToBlob(b64: string, mime: string): Blob {
   return new Blob([bytes], { type: mime });
 }
 
-/** Play base64 clips one after another. */
-export async function playClips(clips: string[], mime: string): Promise<void> {
+/** Play base64 clips one after another. Aborting the signal stops playback at once (e.g. the retailer barges in). */
+export async function playClips(clips: string[], mime: string, signal?: AbortSignal): Promise<void> {
   for (const clip of clips) {
+    if (signal?.aborted) return;
     const url = URL.createObjectURL(base64ToBlob(clip, mime));
     try {
       await new Promise<void>((resolve, reject) => {
         const audio = new Audio(url);
-        audio.onended = () => resolve();
-        audio.onerror = () => reject(new Error("The browser could not play the audio."));
+        const stop = () => { audio.pause(); resolve(); };
+        signal?.addEventListener("abort", stop, { once: true });
+        audio.onended = () => { signal?.removeEventListener("abort", stop); resolve(); };
+        audio.onerror = () => { signal?.removeEventListener("abort", stop); reject(new Error("The browser could not play the audio.")); };
         audio.play().catch(reject);
       });
     } finally {

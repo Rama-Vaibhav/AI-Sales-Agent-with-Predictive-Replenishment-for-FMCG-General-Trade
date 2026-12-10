@@ -4,6 +4,8 @@ No telephony is used: every call is simulated in the browser and labelled as suc
 """
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
@@ -29,6 +31,7 @@ class MessageIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str = Field(min_length=1, max_length=2000)
     stt_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    input: Literal["text", "browser_voice"] = "text"  # how the words arrived (shown on the dashboard)
 
 
 class SimulateIn(BaseModel):
@@ -70,7 +73,8 @@ def get_call(call_id: str, db: Session = Depends(get_db), orch: Orchestrator = D
 @router.post("/calls/{call_id}/message")
 def send_message(call_id: str, body: MessageIn, orch: Orchestrator = Depends(get_orchestrator)):
     """The retailer's words (typed, or text from speech recognition with its confidence)."""
-    return orch.handle_message(call_id, body.text, stt_confidence=body.stt_confidence)
+    meta = {"input": "voice", "stt": "browser"} if body.input == "browser_voice" else {"input": "text"}
+    return orch.handle_message(call_id, body.text, stt_confidence=body.stt_confidence, input_meta=meta)
 
 
 @router.post("/calls/{call_id}/simulate-outcome")

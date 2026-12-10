@@ -70,6 +70,14 @@ class TtsResult:
     request_ids: list[str] = field(default_factory=list)
 
 
+def upload_type(content_type: str | None) -> str:
+    """The audio type Sarvam accepts. Browsers label recordings with codec parameters (Chrome's MediaRecorder:
+    "audio/webm;codecs=opus"), which Sarvam rejects with HTTP 400 "Invalid file type"; the bare type is accepted
+    (verified live 2026-12-10)."""
+    bare = (content_type or "").split(";", 1)[0].strip().lower()
+    return bare or "application/octet-stream"
+
+
 def split_for_tts(text: str, limit: int = TTS_MAX_CHARS) -> list[str]:
     """Split at sentence ends so each request stays within Sarvam's character limit."""
     text = text.strip()
@@ -133,7 +141,7 @@ class SarvamClient:
                    language_code: str = "unknown") -> SttResult:
         data = {"model": self.stt_model, "mode": mode, "language_code": language_code}
         body = self._post("/speech-to-text", "speech recognition",
-                          files={"file": (filename, audio, content_type or "application/octet-stream")}, data=data)
+                          files={"file": (filename, audio, upload_type(content_type))}, data=data)
         prob = body.get("language_probability")
         return SttResult(transcript=str(body.get("transcript") or "").strip(), language_code=body.get("language_code"),
                          language_probability=float(prob) if prob is not None else None, model=self.stt_model,

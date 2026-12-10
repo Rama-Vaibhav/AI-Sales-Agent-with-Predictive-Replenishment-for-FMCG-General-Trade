@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 import uuid
 from datetime import timedelta
 
@@ -59,6 +60,18 @@ def _lock(call_id: str) -> threading.Lock:
 _STATE_OUTCOME = {S.DNC_REQUESTED: CallOutcome.DNC, S.ESCALATION_REQUESTED: CallOutcome.ESCALATED,
                   S.CALLBACK_REQUESTED: CallOutcome.CALLBACK, S.DECLINED: CallOutcome.DECLINED,
                   S.COMPLAINT_RECORDED: CallOutcome.COMPLAINT}
+
+
+def _tools_active(state: str | None) -> int | None:
+    """How many tools the engine may call in `state` (0 once the call has ended)."""
+    if not state:
+        return None
+    st = CallState(state)
+    return 0 if st in sm.TERMINAL else len(sm.allowed_tools(st))
+
+
+def _ms_since(t0: float) -> int:
+    return int(round((time.perf_counter() - t0) * 1000))
 
 
 def derive_outcome(call: CallSession, hint: str | None) -> CallOutcome:
@@ -183,9 +196,10 @@ class Orchestrator:
         s.commit()
         gw = Gateway(s, self.engine, clock, self.cfg, call, None, actor=self._actor(call))
         provider = self._provider(call)
+        t0 = time.perf_counter()
         result = provider.run_turn(TurnInput(call=call, gateway=gw, retailer_text=None,
                                              retailer_language=call.language_initial, event="CALL_ANSWERED"))
-        self._finish_turn(s, gw, None, result, clock)
+        self._finish_turn(s, gw, None, result, clock, llm_ms=_ms_since(t0))
 
     @staticmethod
     def _actor(call: CallSession) -> Actor:
@@ -222,10 +236,13 @@ class Orchestrator:
             return self._provider(call).name
 
     def handle_message(self, call_id: str, text: str, *, stt_confidence: float | None = None,
-                       stt_language: str | None = None, no_speech: bool = False) -> dict:
+                       stt_language: str | None = None, no_speech: bool = False,
+                       input_meta: dict | None = None) -> dict:
         """One retailer turn. `stt_language` is the language speech recognition detected (internal code).
         `no_speech`: the recogniser heard nothing; the turn is recorded with a marker, at confidence 0, so the
-        engine asks the retailer to repeat (it never guesses)."""
+        engine asks the retailer to repeat (it never guesses). `input_meta` (how the words arrived: typed or
+        spoken, speech-recognition timing and detected language) is stored on the retailer message for the
+        dashboard."""
         if no_speech:
             text, stt_confidence = NO_SPEECH_MARKER, 0.0
         if not text or not text.strip():
@@ -245,12 +262,14 @@ class Orchestrator:
             else:
                 lang = resolve_language(text, call_language=call.language_current, stt_language=stt_language)
             msg = self._add_message(s, call, role="retailer", text=text.strip(), language=lang,
-                                    stt_confidence=stt_confidence, state_before=state.value)
+                                    stt_confidence=stt_confidence, state_before=state.value,
+                                    tool_result=dict(input_meta) if input_meta else {"input": "text"})
             if state == S.RETAILER_IDENTIFICATION:
                 sm.transition(s, call, S.RETAILER_VERIFICATION, "retailer replied")
             s.commit()
             gw = Gateway(s, self.engine, clock, self.cfg, call, msg, actor=self._actor(call))
             dnc = effective_dnc(s, call.retailer_id)
+            t0 = time.perf_counter()
             if dnc.is_dnc and CallState(call.state) != S.DNC_REQUESTED:
                 # DNC set elsewhere during the call (e.g. by an operator): stop at once, politely
                 say, gloss = render("dnc_active", rule_based_reply_language(lang))
@@ -261,11 +280,11 @@ class Orchestrator:
                 result = self._provider(call).run_turn(TurnInput(call=call, gateway=gw, retailer_text=text.strip(),
                                                                  retailer_language=lang,
                                                                  stt_confidence=stt_confidence))
-            self._finish_turn(s, gw, msg, result, clock)
+            self._finish_turn(s, gw, msg, result, clock, llm_ms=_ms_since(t0))
             return self.view(s, self._get(s, call_id))
 
     def _finish_turn(self, s: Session, gw: Gateway, msg: ConversationMessage | None, result: TurnResult,
-                     clock: ClockState) -> None:
+                     clock: ClockState, *, llm_ms: int | None = None) -> None:
         call = gw.call
         # backstop: guards run on every reply, whatever the engine already did
         g = check_reply(gw, result.say)
@@ -295,7 +314,9 @@ class Orchestrator:
             tool_result={"retailer_intent": result.retailer_intent, "engine": call.llm_provider,
                          "template": result.used_template, "guard_trips": result.guard_trips,
                          "failed": result.failed, "failure_reason": result.failure_reason,
-                         "rounds": result.rounds, "usage": result.usage})
+                         "rounds": result.rounds, "usage": result.usage,
+                         # wall-clock time for the engine's whole turn (model calls + tool calls + guards)
+                         "timings": {"llm_ms": llm_ms}})
         if msg is not None:
             msg.english_gloss = result.retailer_english_gloss or (msg.text if msg.language == "en" else None)
         if result.language:
@@ -365,6 +386,27 @@ class Orchestrator:
             call.session_data = {**(call.session_data or {}), "nba_refresh_error": f"{type(exc).__name__}: {exc}"}
             s.commit()
 
+    # ------------------------------------------------------------------ timings (dashboard)
+    def record_timings(self, call_id: str, message_id: int, **timings: int | None) -> None:
+        """Add speech timings (stt_ms, tts_ms) to an agent message, next to the engine's llm_ms. A value already
+        recorded is kept: a replay from the cache is not a new synthesis."""
+        with _lock(call_id), self.sf() as s:
+            m = s.get(ConversationMessage, message_id)
+            if m is None or m.call_id != call_id or m.role != "agent":
+                return
+            meta = dict(m.tool_result or {})
+            t = dict(meta.get("timings") or {})
+            for k, v in timings.items():
+                if v is not None and t.get(k) is None:
+                    t[k] = int(v)
+            meta["timings"] = t
+            m.tool_result = meta
+            s.commit()
+
+    def view_by_id(self, call_id: str) -> dict:
+        with self.sf() as s:
+            return self.view(s, self._get(s, call_id))
+
     # ------------------------------------------------------------------ views
     def view(self, s: Session, call: CallSession) -> dict:
         s.refresh(call)
@@ -399,6 +441,7 @@ class Orchestrator:
                           "english_gloss": m.english_gloss, "stt_confidence": m.stt_confidence,
                           "tool_name": m.tool_name, "tool_args": m.tool_args, "tool_result": m.tool_result,
                           "state_before": m.state_before, "state_after": m.state_after,
+                          "tools_active_after": _tools_active(m.state_after),
                           "created_at": m.created_at.isoformat()} for m in msgs],
             "transitions": [{"from": t.from_state, "to": t.to_state, "trigger": t.trigger,
                              "at": t.created_at.isoformat()} for t in transitions],
