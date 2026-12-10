@@ -13,8 +13,8 @@ Every retailer line below is taken from an automated scenario test that passes o
    (cd backend && uv run python -m app.cli init-db --reset)
    ./start.sh
    ```
-2. **Dashboard.** Open <http://localhost:5173> in Chrome. It opens on the **live agent dashboard**: one screen with the transcript, tool calls, session state and cart. The pages below are behind its **Console** link.
-   - **To test live by voice:** choose a retailer (or a preset), press **Window start** if its calling window is closed, press **Start Call**, then hold **Hold / Click to Speak** and answer as the shopkeeper. Leave **STT language** on Auto-detect, or force a language if recognition picks the wrong one.
+2. **Dashboard.** Open <http://localhost:5173> in Chrome. It opens on the **live agent dashboard**: one screen with the voice panel, transcript, tool calls, session state and cart. The orb in the voice panel shows whether the agent is idle, listening, processing or speaking. The pages below are behind its **Console** link.
+   - **To test live by voice:** choose a retailer (or a preset), press **Window start** if its calling window is closed, press **Start Call**, then hold **Hold to talk** and answer as the shopkeeper. Leave **STT language** on Auto-detect, or force a language if recognition picks the wrong one.
    - **Every agent turn** shows its STT, LLM and TTS time. **Replay** plays it again.
    - **End & Reset** clears that retailer's test calls and orders, so you can call it again at once.
 3. **Pin the business clock.** Go to **Data quality & settings → Business clock**, choose **Fixed time** `2026-11-20 12:30` and press **Apply**. At that time the retailers below are in their calling window and eligible. You can also set `BUSINESS_CLOCK_MODE=fixed` and `BUSINESS_CLOCK_FIXED_DATETIME=2026-11-20T12:30:00` in `.env`.

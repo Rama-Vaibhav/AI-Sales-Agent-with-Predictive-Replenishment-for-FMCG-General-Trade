@@ -2,6 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import { ApiError } from "../api/client";
 import { humanize } from "../lib/format";
+import { IconAlert, IconX } from "./icons";
 
 export function cx(...c: (string | false | null | undefined)[]): string {
   return c.filter(Boolean).join(" ");
@@ -23,10 +24,10 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode;
   children: ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-lg border border-slate-200 bg-white", className)}>
+    <section className={cx("rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)]", className)}>
       {(title || actions) && (
         <header className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
-          <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
+          <h2 className="text-sm font-semibold tracking-tight text-slate-800">{title}</h2>
           {actions}
         </header>
       )}
@@ -46,7 +47,7 @@ export function StatTile({ label, value, hint, source, tone }: { label: string; 
   const bar = tone === "warning" ? "border-l-warning" : tone === "critical" ? "border-l-critical"
     : tone === "good" ? "border-l-good" : "border-l-slate-200";
   return (
-    <div className={cx("rounded-lg border border-slate-200 border-l-4 bg-white px-4 py-3", bar)} title={hint}>
+    <div className={cx("rounded-xl border border-slate-200/80 border-l-4 bg-white px-4 py-3 shadow-[0_1px_2px_rgb(15_23_42/0.04)]", bar)} title={hint}>
       <div className="text-xs font-medium text-slate-500">{label}</div>
       <div className={cx("mt-1 font-semibold tabular-nums text-slate-900 break-words",
         typeof value === "string" && value.length > 10 ? "text-lg" : "text-2xl")}>{value}</div>
@@ -70,7 +71,7 @@ const ICON: Partial<Record<Tone, string>> = { warning: "▲", critical: "■", g
 
 export function Badge({ tone = "neutral", children, title }: { tone?: Tone; children: ReactNode; title?: string }) {
   return (
-    <span title={title} className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset", TONES[tone])}>
+    <span title={title} className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-semibold tracking-wide ring-1 ring-inset", TONES[tone])}>
       {ICON[tone] && <span aria-hidden className="text-[9px]">{ICON[tone]}</span>}
       {children}
     </span>
@@ -105,14 +106,15 @@ export function Button({ children, onClick, variant = "secondary", disabled, typ
   children: ReactNode; onClick?: () => void; variant?: "primary" | "secondary" | "danger" | "ghost";
   disabled?: boolean; type?: "button" | "submit"; title?: string; className?: string }) {
   const v = {
-    primary: "bg-accent-600 text-white hover:bg-accent-700 disabled:bg-slate-300",
-    secondary: "bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 disabled:text-slate-400",
-    danger: "bg-white text-red-700 ring-1 ring-inset ring-red-300 hover:bg-red-50 disabled:text-slate-400",
+    primary: "bg-accent-600 text-white shadow-sm shadow-accent-600/20 hover:bg-accent-700 disabled:bg-slate-300 disabled:shadow-none",
+    secondary: "bg-white text-slate-700 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50 disabled:text-slate-400",
+    danger: "bg-white text-red-700 shadow-sm ring-1 ring-inset ring-red-300 hover:bg-red-50 disabled:text-slate-400",
     ghost: "text-slate-600 hover:bg-slate-100 disabled:text-slate-300",
   }[variant];
   return (
     <button type={type} title={title} disabled={disabled} onClick={onClick}
-      className={cx("inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed", v, className)}>
+      className={cx("inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed", v, className)}>
       {children}
     </button>
   );
@@ -159,21 +161,28 @@ export function Empty({ children = "Nothing to show yet." }: { children?: ReactN
   return <div className="rounded-md border border-dashed border-slate-300 py-8 text-center text-sm text-slate-500">{children}</div>;
 }
 
-export function ErrorBox({ error }: { error: unknown }) {
+export function ErrorBox({ error, onDismiss }: { error: unknown; onDismiss?: () => void }) {
   const e = error instanceof ApiError ? error : null;
   const message = e?.message ?? (error instanceof Error ? error.message : "Something went wrong.");
   const reasons = e?.details && Array.isArray((e.details as { reasons?: unknown }).reasons)
     ? ((e.details as { reasons: unknown[] }).reasons) : null;
   return (
-    <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-      <div className="font-medium">{e ? `${e.code}: ` : ""}{message}</div>
-      {reasons && (
-        <ul className="mt-1 list-disc pl-5">
-          {reasons.map((r, i) => <li key={i}>{typeof r === "string" ? r
-            : (r as { message?: string }).message ?? JSON.stringify(r)}</li>)}
-        </ul>
+    <div role="alert" className="flex gap-2.5 rounded-xl border border-red-200 bg-red-50/90 px-3 py-2.5 text-sm text-red-800">
+      <IconAlert size={16} className="mt-0.5 shrink-0 text-red-500" />
+      <div className="min-w-0 flex-1">
+        <div className="font-medium">{e ? `${e.code}: ` : ""}{message}</div>
+        {reasons && (
+          <ul className="mt-1 list-disc pl-5">
+            {reasons.map((r, i) => <li key={i}>{typeof r === "string" ? r
+              : (r as { message?: string }).message ?? JSON.stringify(r)}</li>)}
+          </ul>
+        )}
+        {e?.correlationId && <div className="mt-1 text-xs text-red-600">Reference: {e.correlationId}</div>}
+      </div>
+      {onDismiss && (
+        <button type="button" aria-label="Dismiss" onClick={onDismiss}
+          className="-my-0.5 h-fit rounded-md p-0.5 text-red-400 transition hover:bg-red-100 hover:text-red-700"><IconX size={14} /></button>
       )}
-      {e?.correlationId && <div className="mt-1 text-xs text-red-600">Reference: {e.correlationId}</div>}
     </div>
   );
 }
@@ -234,10 +243,10 @@ export function Drawer({ open, onClose, title, children }: { open: boolean; onCl
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true">
-      <button aria-label="Close" className="absolute inset-0 bg-slate-900/30" onClick={onClose} />
-      <div className="relative z-10 h-full w-full max-w-xl overflow-y-auto bg-white shadow-xl">
-        <div className="sticky top-0 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3">
-          <h2 className="text-base font-semibold">{title}</h2>
+      <button aria-label="Close" className="absolute inset-0 bg-slate-900/30 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="relative z-10 h-full w-full max-w-xl animate-slide-in overflow-y-auto bg-white shadow-2xl">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200/80 bg-white/90 px-5 py-3 backdrop-blur">
+          <h2 className="text-base font-semibold tracking-tight">{title}</h2>
           <Button variant="ghost" onClick={onClose}>Close</Button>
         </div>
         <div className="p-5">{children}</div>

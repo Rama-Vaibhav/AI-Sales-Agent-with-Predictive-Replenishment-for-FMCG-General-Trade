@@ -41,11 +41,12 @@ workbook ─► ingestion + data-quality checks ─► replenishment predictions
   - the stock check is repeated inside the confirming transaction;
   - idempotent, so a repeated yes never creates a duplicate;
   - every order keeps the retailer's exact words.
-- **Live agent dashboard (home screen):** one screen to run a call and watch everything it does. Pick a retailer, set the simulated time, press **Start Call**, then hold the mic (or type) and answer as the shopkeeper. Four panels:
-  1. **Live transcript:** each turn shows its language and how long speech-to-text, the AI engine and text-to-speech took, with a Replay button.
-  2. **Tool calls:** every tool the agent called, grouped by turn, with input, result (OK or the blocking error) and each state change with the number of tools it unlocks.
-  3. **Session state:** identity, the privacy gate, order status, active tools, language heard and spoken, the pre-call brief and the call's audit log.
-  4. **Cart & order:** the order lines and the order JSON, including the retailer's exact words of confirmation.
+- **Live agent dashboard (home screen):** one screen to run a call and watch everything it does. Pick a retailer, set the simulated time, press **Start Call**, then press **Hold to talk** (or type) and answer as the shopkeeper.
+  - **Voice panel:** the call controls, with an animated orb that shows whether the agent is idle, listening, processing or speaking. With Sarvam voice the orb follows the live microphone level and the reply audio; with browser voice it animates from the call state.
+  - **Live transcript:** a chat view of the call. Each agent turn shows its language and how long speech-to-text, the AI engine and text-to-speech took, with a Replay button.
+  - **Tool calls:** every tool the agent called, grouped by turn, with input, result (OK or the blocking error) and each state change with the number of tools it unlocks.
+  - **Session state:** identity, the privacy gate, order status, active tools, language heard and spoken, the pre-call brief and the call's audit log.
+  - **Cart & order:** the order lines and the order JSON, including the retailer's exact words of confirmation.
 
   **End & Reset** clears the retailer's test calls and orders so the same shop can be called again.
 - **Operator console** (the **Console** link): nine pages (overview, replenishment, call queue, Retailer 360, live call, orders, exceptions, analytics, data quality and settings). Every figure is computed from stored records and labelled with its source.

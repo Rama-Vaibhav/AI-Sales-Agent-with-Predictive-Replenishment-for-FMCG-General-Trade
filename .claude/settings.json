@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git switch *)",
+      "Bash(git merge *)",
+      "Bash(lsof -nP -iTCP:5173 -sTCP:LISTEN)",
+      "Bash(lsof -nP -iTCP:8000 -sTCP:LISTEN)",
+      "Bash(ps -o pid,ppid,lstart,command -p 16361)",
+      "Bash(ps -axo pid,ppid,lstart,command)",
+      "Bash(ps -o pid,ppid,lstart,command -p 16298,19438,20353)",
+      "mcp__claude-vscode__getTerminalCommands",
+      "Bash(kill -TERM 16361 16298 16610 16606)",
+      "Bash(ps -o pid,command -p 16361,16298,16610,16606)",
+      "Bash(ps -o pid,stat,command -p 16606,16610,16612)",
+      "Bash(kill -INT 16610)",
+      "Bash(kill -KILL 16610 16612 16606)",
+      "Bash(ps -o pid,command -p 16606,16610,16612)"
+    ]
+  }
+}

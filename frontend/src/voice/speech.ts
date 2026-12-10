@@ -116,7 +116,12 @@ export function pickRecordingMime(): string {
   return "";
 }
 
-export interface Recording { stop: () => Promise<Blob>; cancel: () => void }
+export interface Recording {
+  stop: () => Promise<Blob>;
+  cancel: () => void;
+  /** the microphone stream being recorded, so the page can show its level */
+  stream?: MediaStream;
+}
 
 export async function startRecording(): Promise<Recording> {
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
@@ -136,6 +141,7 @@ export async function startRecording(): Promise<Recording> {
   rec.start();
   const timer = window.setTimeout(() => rec.state !== "inactive" && rec.stop(), MAX_RECORDING_MS);
   return {
+    stream,
     stop: () => {
       window.clearTimeout(timer);
       if (rec.state !== "inactive") rec.stop();
@@ -164,14 +170,17 @@ export function base64ToBlob(b64: string, mime: string): Blob {
   return new Blob([bytes], { type: mime });
 }
 
-/** Play base64 clips one after another. Aborting the signal stops playback at once (e.g. the retailer barges in). */
-export async function playClips(clips: string[], mime: string, signal?: AbortSignal): Promise<void> {
-  for (const clip of clips) {
+/** Play base64 clips one after another. Aborting the signal stops playback at once (e.g. the retailer barges in).
+ * `onClip` sees each audio element as it starts (the page reads its position for the voice orb). */
+export async function playClips(clips: string[], mime: string, signal?: AbortSignal,
+  onClip?: (audio: HTMLAudioElement, index: number) => void): Promise<void> {
+  for (const [index, clip] of clips.entries()) {
     if (signal?.aborted) return;
     const url = URL.createObjectURL(base64ToBlob(clip, mime));
     try {
       await new Promise<void>((resolve, reject) => {
         const audio = new Audio(url);
+        try { onClip?.(audio, index); } catch { /* the level display is optional: playback goes on */ }
         const stop = () => { audio.pause(); resolve(); };
         signal?.addEventListener("abort", stop, { once: true });
         audio.onended = () => { signal?.removeEventListener("abort", stop); resolve(); };

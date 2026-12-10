@@ -1,5 +1,66 @@
 /** Small pure helpers for the live agent dashboard (kept apart so they can be unit-tested). */
-import type { CallView, Message, Timings } from "../../api/types";
+import type { CallView, DashboardRetailer, Message, Timings } from "../../api/types";
+import { humanize } from "../../lib/format";
+
+/** What the dashboard is doing right now (null: waiting for the operator). */
+export type Phase = null | "starting" | "recording" | "listening" | "transcribing" | "thinking" | "speaking" | "resetting"
+  | "clock" | "ending";
+
+export const PHASE_TEXT: Record<Exclude<Phase, null>, string> = {
+  starting: "Dialling (simulated)… the agent is preparing its opening line",
+  recording: "Recording… release the button (or click it again) to send",
+  listening: "Listening with the browser's speech recognition…",
+  transcribing: "Sarvam is transcribing, then the agent replies…",
+  thinking: "The agent is thinking…",
+  speaking: "The agent is speaking… (press the mic to interrupt)",
+  resetting: "Ending the call and clearing this retailer's test activity…",
+  clock: "Moving the simulated clock and recomputing the call queue…",
+  ending: "Hanging up…",
+};
+
+const PHASE_TITLE: Record<Exclude<Phase, null>, string> = {
+  starting: "Connecting", recording: "Listening", listening: "Listening", transcribing: "Transcribing",
+  thinking: "Thinking", speaking: "Speaking", resetting: "Resetting", clock: "Moving the clock", ending: "Hanging up",
+};
+
+/** The headline on the voice stage and the line under it. */
+export function stageText(phase: Phase, call: CallView | null, retailer: DashboardRetailer | null, micOk: boolean,
+  browserSpeaking = false): { headline: string; detail: string } {
+  if (phase) return { headline: PHASE_TITLE[phase], detail: PHASE_TEXT[phase] };
+  if (browserSpeaking) return { headline: "Speaking", detail: "The agent is speaking with the browser's voice." };
+  if (!call) {
+    if (!retailer) return { headline: "Pick a retailer", detail: "Choose one in the bar above, or a quick pick." };
+    return retailer.eligible
+      ? { headline: "Ready to call", detail: `Press Start Call. The agent speaks first, in ${retailer.language_name}.` }
+      : { headline: "Can't call this retailer now", detail: "The reasons are shown next to the retailer's name above." };
+  }
+  if (call.ended) return { headline: "Call ended", detail: call.outcome ? humanize(call.outcome) : "The call has ended." };
+  return { headline: "Your turn", detail: micOk ? "Hold the mic and answer as the shopkeeper, or type a reply."
+    : "Type the retailer's reply in the box under the transcript." };
+}
+
+/** "Balaji Mart" -> "BM", for the avatar. */
+export function initials(name: string | null | undefined): string {
+  const words = (name ?? "").replace(/[^\p{L}\p{N}\s]/gu, " ").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "?";
+  return (words.length === 1 ? words[0].slice(0, 2) : `${words[0][0]}${words[1][0]}`).toUpperCase();
+}
+
+/** Milliseconds since the epoch for a server timestamp (which may carry microseconds), or null. */
+export function isoMs(iso: string | null | undefined): number | null {
+  if (!iso) return null;
+  const t = Date.parse(iso.replace(/(\.\d{3})\d+/, "$1"));
+  return Number.isNaN(t) ? null : t;
+}
+
+/** A duration as "m:ss", or "h:mm:ss" past an hour. */
+export function clockText(ms: number): string {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+}
 
 /** Internal language code -> the Sarvam / BCP-47 code shown on each turn (Odia is od-IN at Sarvam). */
 export const SPEECH_CODE: Record<string, string> = {
